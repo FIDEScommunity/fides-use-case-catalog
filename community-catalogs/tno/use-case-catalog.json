@@ -1,0 +1,69 @@
+{
+  "$schema": "https://fides.community/schemas/use-case-catalog/v1",
+  "source": "wordpress",
+  "orgId": "org:tno",
+  "orgName": "TNO",
+  "useCases": [
+    {
+      "id": "tno-digital-passport-playground-2sApQU",
+      "sector": "supply_chain",
+      "title": "TNO Digital Passport Playground",
+      "summary": "A digital product passport holds claims from several companies, and a reader has to know which company made which claim. On the TNO Digital Passport Playground, companies publish product passports and can sign them as verifiable credentials from their own business wallet. The demos cover plants, biofuel and wind turbine blades on the same software stack. Growers, traders, fuel suppliers, manufacturers, recyclers and authorities take part as roles.\n\nA business wallet is responsible for issuing and verifying the credentials. Different business wallets can be connected, and the demos use the TSG Business Wallet. In the Plant Passport demo each organisation has a did:web identifier, so anyone can check a signature against its public key. The TNO Digital Passport Node can store passports, resolve identifiers and decide per field who may read it. The playground is a research prototype.",
+      "organizationName": "TNO",
+      "productionDeployment": "no",
+      "status": "published",
+      "updatedAt": "2026-12-03T11:39:59+01:00",
+      "publishedAt": "2026-12-03T11:39:59+01:00",
+      "tags": [
+        "digital product passport",
+        "business wallet",
+        "verifiable credentials",
+        "traceability"
+      ],
+      "links": {
+        "personalWallets": [],
+        "businessWallets": [
+          {
+            "refId": null,
+            "labelRaw": "TSG Business Wallet",
+            "url": null,
+            "source": "manual",
+            "walletType": "organizational"
+          }
+        ],
+        "issuers": [],
+        "credentials": [],
+        "organizations": [
+          {
+            "refId": "org:tno",
+            "labelRaw": "TNO",
+            "url": "https://www.tno.nl/",
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "rps": []
+      },
+      "interactionModes": [
+        "remote"
+      ],
+      "vcFormats": [
+        "jwt_vc",
+        "vcdm_2_0"
+      ],
+      "issuanceProtocols": [],
+      "presentationProtocols": [],
+      "interopProfiles": [],
+      "themes": [
+        "digital_product_passports"
+      ],
+      "imageUrls": [
+        "https://playground.digital-passport.org/images/plant-passport-demo.png"
+      ],
+      "imageUrl": "https://playground.digital-passport.org/images/plant-passport-demo.png",
+      "moreInfoUrl": "https://playground.digital-passport.org/",
+      "userJourney": "This example follows the Plant Passport demo.\n\n1. A grower records a batch with the four fields of the EU plant passport. The grower's business wallet signs the passport as a verifiable credential and the node stores it.\n2. A QR code on the label opens the passport. Anyone can read the four fields and check the signature against the grower's did:web identifier.\n3. The batch is sold to a trader and then to a plant retailer. Each of them issues a new passport from its own wallet, with a reference to the previous one.\n4. The inspection service states that a registration number belongs to the operator who signed.\n5. A member of the public sees the four fields and the last signature. The inspection service identifies itself as an authority and sees the chain back to the grower, each passport signed by a different company.",
+      "country": "NL"
+    }
+  ]
+}
