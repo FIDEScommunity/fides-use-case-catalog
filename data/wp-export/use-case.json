@@ -1,7 +1,7 @@
 {
     "schemaVersion": "1.0.0",
     "catalogType": "use-case-catalog",
-    "generatedAt": "2026-12-03T10:39:59+00:00",
+    "generatedAt": "2026-12-10T11:13:37+00:00",
     "organizations": [
         {
             "orgSlug": "2060-io",
@@ -5314,8 +5314,8 @@
                     "organizationName": "Government of British Columbia",
                     "productionDeployment": "yes",
                     "status": "published",
-                    "updatedAt": "2026-09-02T17:17:50+01:00",
-                    "publishedAt": "2026-09-02T17:17:50+01:00",
+                    "updatedAt": "2026-12-10T12:13:37+01:00",
+                    "publishedAt": "2026-12-10T12:13:37+01:00",
                     "tags": [
                         "Mines Digital Trust",
                         "critical minerals",
@@ -5330,13 +5330,6 @@
                     "links": {
                         "personalWallets": [],
                         "businessWallets": [
-                            {
-                                "refId": "orbit-enterprise",
-                                "labelRaw": "Orbit Enterprise",
-                                "url": "https://northernblock.io",
-                                "source": "catalog",
-                                "walletType": "organizational"
-                            },
                             {
                                 "refId": "orgbook",
                                 "labelRaw": "Orgbook BC",
