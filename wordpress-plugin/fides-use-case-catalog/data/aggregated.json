@@ -1,10 +1,120 @@
 {
   "schemaVersion": "1.0.0",
   "catalogType": "use-case-catalog",
-  "lastUpdated": "2026-12-17T22:33:05.770Z",
+  "lastUpdated": "2026-12-17T22:33:35.150Z",
   "generator": "fides-use-case-catalog crawler",
-  "count": 103,
+  "count": 104,
   "useCases": [
+    {
+      "id": "cross-border-assignment-onboarding-in-cologne-jSG3jb",
+      "sector": "public_sector",
+      "title": "Cross-border assignment onboarding in Cologne",
+      "summary": "Louise runs the fictional one-person business Studio Navia in Utrecht and starts a two-year assignment at Bundesanzeiger Verlag in Cologne. Before she starts, the employer checks who she is, that the business is real, that social security stays in the Netherlands, and that she is insured. The personal wallet holds her Personal ID. The business wallet holds the company proofs. This is a playground journey, not a live onboarding.",
+      "organizationName": "Credenco",
+      "productionDeployment": "no",
+      "status": "published",
+      "updatedAt": "2026-12-17T23:33:19+01:00",
+      "publishedAt": "2026-12-17T23:33:19+01:00",
+      "tags": [
+        "cross-border work",
+        "A1",
+        "PDA1",
+        "business wallet",
+        "liability insurance"
+      ],
+      "links": {
+        "personalWallets": [
+          {
+            "refId": "credenco-wallet",
+            "labelRaw": "Credenco Wallet",
+            "url": "https://www.credenco.com",
+            "source": "catalog",
+            "walletType": "personal"
+          }
+        ],
+        "businessWallets": [
+          {
+            "refId": "credenco-business-wallet",
+            "labelRaw": "Credenco Business Wallet",
+            "url": "https://www.credenco.com",
+            "source": "catalog",
+            "walletType": "organizational"
+          }
+        ],
+        "issuers": [],
+        "credentials": [
+          {
+            "refId": "cred:eu:pid",
+            "labelRaw": "PID",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          },
+          {
+            "refId": "cred:webuild:eucc",
+            "labelRaw": "EU Company Certificate",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          },
+          {
+            "refId": "cred:webuild:ebw-oid",
+            "labelRaw": "EBW Owner Identification Data (EBW-OID)",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          },
+          {
+            "refId": "cred:eu:iban",
+            "labelRaw": "IBAN",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          },
+          {
+            "refId": "cred:eu:pda1",
+            "labelRaw": "PDA1",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "organizations": [
+          {
+            "refId": "org:credenco",
+            "labelRaw": "Credenco",
+            "url": "https://www.credenco.com",
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "rps": []
+      },
+      "interactionModes": [
+        "remote"
+      ],
+      "vcFormats": [
+        "mdoc",
+        "sd_jwt_vc"
+      ],
+      "issuanceProtocols": [
+        "oid4vci"
+      ],
+      "presentationProtocols": [
+        "OpenID4VP"
+      ],
+      "interopProfiles": [
+        "DIIP v4",
+        "HAIP v1"
+      ],
+      "themes": [
+        "person_identity",
+        "organizational_identity"
+      ],
+      "moreInfoUrl": "https://playground.credenco.com/",
+      "userJourney": "1. Issue Louise's Personal ID into the personal wallet.\n2. Use Studio Navia's demo business wallet, which already holds the company registration (EUCC), the EBW OID, the VAT ID and the IBAN. Credenco provides the demo account.\n3. Sign in once at meridiaan.acc.credenco.com and collect the professional liability policy into the business wallet.\n4. At svb.acc.credenco.com, share the company registration and receive the A1 declaration in the wallet that shared it.\n5. Open bundesanzeiger.acc.credenco.com without an account. Share the company proofs from the business wallet, then the A1 declaration.\n6. Bundesanzeiger issues a contract-partner credential for the two-year assignment into the wallet.",
+      "country": "NL"
+    },
     {
       "id": "komo-product-certificate-from-a-business-wallet-crBkP8",
       "sector": "manufacturing",
