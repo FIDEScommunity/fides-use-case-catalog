@@ -1,7 +1,7 @@
 {
     "schemaVersion": "1.0.0",
     "catalogType": "use-case-catalog",
-    "generatedAt": "2026-12-17T22:33:20+00:00",
+    "generatedAt": "2026-12-17T22:34:14+00:00",
     "organizations": [
         {
             "orgSlug": "2060-io",
@@ -2994,6 +2994,101 @@
             "orgId": "org:credenco",
             "orgName": "Credenco",
             "useCases": [
+                {
+                    "id": "wayfare-car-rental-with-wallet-credentials-frZ899",
+                    "sector": "mobility",
+                    "title": "Wayfare car rental with wallet credentials",
+                    "summary": "Wayfare is a mock car rental on the Credenco playground. The customer picks a car, presents a name, proof of being over 21, a category B licence and an address from a wallet, pays by presenting a bank account credential, and receives the reservation back into the wallet. No real rental or payment is created.",
+                    "organizationName": "Credenco",
+                    "productionDeployment": "no",
+                    "status": "published",
+                    "updatedAt": "2026-12-17T23:34:14+01:00",
+                    "publishedAt": "2026-12-17T23:34:14+01:00",
+                    "tags": [
+                        "car rental",
+                        "age verification",
+                        "driving licence",
+                        "IBAN",
+                        "reservation"
+                    ],
+                    "links": {
+                        "personalWallets": [
+                            {
+                                "refId": "credenco-wallet",
+                                "labelRaw": "Credenco Wallet",
+                                "url": "https://www.credenco.com",
+                                "source": "catalog",
+                                "walletType": "personal"
+                            }
+                        ],
+                        "businessWallets": [],
+                        "issuers": [],
+                        "credentials": [
+                            {
+                                "refId": "cred:eu:pid",
+                                "labelRaw": "PID",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            },
+                            {
+                                "refId": "cred:iso:mdl",
+                                "labelRaw": "mDL",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            },
+                            {
+                                "refId": "cred:eu:iban",
+                                "labelRaw": "IBAN",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            },
+                            {
+                                "refId": "cred:iso:reservation",
+                                "labelRaw": "Reservation",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            }
+                        ],
+                        "organizations": [
+                            {
+                                "refId": "org:credenco",
+                                "labelRaw": "Credenco",
+                                "url": "https://www.credenco.com",
+                                "source": "catalog",
+                                "walletType": null
+                            }
+                        ],
+                        "rps": []
+                    },
+                    "interactionModes": [
+                        "remote"
+                    ],
+                    "vcFormats": [
+                        "mdoc",
+                        "sd_jwt_vc"
+                    ],
+                    "issuanceProtocols": [
+                        "oid4vci"
+                    ],
+                    "presentationProtocols": [
+                        "OpenID4VP"
+                    ],
+                    "interopProfiles": [
+                        "DIIP v4",
+                        "HAIP v1"
+                    ],
+                    "themes": [
+                        "organizational_identity",
+                        "payments"
+                    ],
+                    "moreInfoUrl": "https://playground.credenco.com/",
+                    "userJourney": "1. Issue the required credentials into the personal wallet before starting.\n2. Pick a car and start the reservation.\n3. Scan the first QR code. Wayfare checks the name, that the holder is over 21, that the licence is category B, and the address.\n4. Review the verified details that Wayfare received.\n5. Scan a second QR code and present the bank account credential instead of typing an IBAN.\n6. Scan the last QR code. Wayfare issues the reservation credential into the wallet.\n7. At pickup, one scan of that reservation credential is enough. The fleet and the customer are fictional.",
+                    "country": "NL"
+                },
                 {
                     "id": "cross-border-assignment-onboarding-in-cologne-jSG3jb",
                     "sector": "public_sector",
