@@ -1,7 +1,7 @@
 {
     "schemaVersion": "1.0.0",
     "catalogType": "use-case-catalog",
-    "generatedAt": "2026-12-17T22:34:51+00:00",
+    "generatedAt": "2026-12-17T22:35:11+00:00",
     "organizations": [
         {
             "orgSlug": "2060-io",
@@ -9850,61 +9850,6 @@
             "orgName": "Reeco",
             "useCases": [
                 {
-                    "id": "kito-san-chitosan-anti-odour-underwear-with-a-reeco-issued-textile-digital-product-passport-pre-launch-G8Tctv",
-                    "sector": "supply_chain",
-                    "title": "Kito-san: chitosan anti-odour underwear with a Reeco-issued textile Digital Product Passport (pre-launch)",
-                    "summary": "Kito-san is an Italian underwear line (95% lyocell, 5% elastane, chitosan embedded in the yarn) launching in 2027 with 12 women's and men's models. Operated by the same founder as Reeco, it is the first consumer-facing brand designed to use Reeco (did:web:ia.reeco.eco) as its Digital Product Passport issuer. The passport carries composition, laboratory test evidence (yarn-level antibacterial report ISO 20743, Chimicambiente 26RP13239, 30 Oct 2026; 50-wash and odour tests on the finished garment pending) and a life-cycle climate footprint shown only with method, scope, source and date. Status: pre-launch preview (kitosan.it live as coming soon, full launch planned shortly); this entry will be updated once the first live credential is issued.",
-                    "organizationName": "Reeco",
-                    "productionDeployment": "no",
-                    "status": "published",
-                    "updatedAt": "2026-12-17T23:34:51+01:00",
-                    "publishedAt": "2026-12-17T23:34:51+01:00",
-                    "tags": [
-                        "Digital Product Passport",
-                        "Textiles",
-                        "Chitosan",
-                        "Consumer transparency",
-                        "Verifiable Credentials",
-                        "ESPR"
-                    ],
-                    "links": {
-                        "personalWallets": [],
-                        "businessWallets": [],
-                        "issuers": [],
-                        "credentials": [],
-                        "organizations": [
-                            {
-                                "refId": "org:reeco",
-                                "labelRaw": "Reeco",
-                                "url": null,
-                                "source": "catalog",
-                                "walletType": null
-                            }
-                        ],
-                        "rps": []
-                    },
-                    "interactionModes": [
-                        "remote"
-                    ],
-                    "vcFormats": [
-                        "sd_jwt_vc",
-                        "vcdm_2_0"
-                    ],
-                    "issuanceProtocols": [
-                        "oid4vci"
-                    ],
-                    "presentationProtocols": [
-                        "OpenID4VP"
-                    ],
-                    "interopProfiles": [],
-                    "themes": [
-                        "digital_product_passports"
-                    ],
-                    "moreInfoUrl": "https://kitosan.it",
-                    "userJourney": "1. Reeco verifies the lab reports and composition declared by Kito-san. 2. Reeco issues a W3C Verifiable Credential (DPP) for each garment model/variant from did:web:ia.reeco.eco over OpenID4VCI. 3. A QR code on the garment or packaging resolves to the passport. 4. Consumers or authorities verify the passport over OpenID4VP against the published DID document.",
-                    "country": "IT"
-                },
-                {
                     "id": "reeco-textile-dpp-the-supply-chain-verified-independently-of-the-brands-systems-CH9jvV",
                     "sector": "supply_chain",
                     "title": "Reeco Textile DPP : the supply chain verified independently of the brand's systems",
@@ -9912,8 +9857,8 @@
                     "organizationName": "Reeco",
                     "productionDeployment": "no",
                     "status": "published",
-                    "updatedAt": "2026-09-14T12:53:05+01:00",
-                    "publishedAt": "2026-09-14T12:53:05+01:00",
+                    "updatedAt": "2026-12-17T23:35:10+01:00",
+                    "publishedAt": "2026-12-17T23:35:10+01:00",
                     "tags": [
                         "Digital Product Passport",
                         "DPP",
@@ -10010,8 +9955,63 @@
                         "url": "https://youtu.be/iTgmqVRT2to",
                         "provider": "youtube"
                     },
-                    "moreInfoUrl": "https://doi.org/10.5281/zenodo.21825740",
+                    "moreInfoUrl": "https://reeco.eco",
                     "userJourney": "1. A brand declares the composition and sustainability claims for a production lot and\n   supplies the supply-chain documents for each tier.\n2. Before anything is signed, Reeco checks the declared claim against the certified\n   evidence. If the evidence does not support the claim, the passport is not issued at the\n   declared value.\n3. The passport is issued as a UNTP 0.7.0 Verifiable Credential signed with Ed25519, with\n   a GS1 Digital Link identifier at unit level (AI 01 / 10 / 21) as its subject id.\n4. A consumer scans the QR on the garment. The GS1 Digital Link resolver returns the\n   passport in a plain-language view; the credential status is resolved live, so a\n   superseded or revoked claim never reads as valid.\n5. A repairer or recycler reads material and end-of-life data from the same identifier.\n6. A market surveillance authority retrieves the same passport, verifies the signature\n   against the published DID document, and can retrieve the archived version from the\n   independent back-up service if the primary is unavailable.",
+                    "country": "IT"
+                },
+                {
+                    "id": "kito-san-chitosan-anti-odour-underwear-with-a-reeco-issued-textile-digital-product-passport-pre-launch-G8Tctv",
+                    "sector": "supply_chain",
+                    "title": "Kito-san: chitosan anti-odour underwear with a Reeco-issued textile Digital Product Passport (pre-launch)",
+                    "summary": "Kito-san is an Italian underwear line (95% lyocell, 5% elastane, chitosan embedded in the yarn) launching in 2027 with 12 women's and men's models. Operated by the same founder as Reeco, it is the first consumer-facing brand designed to use Reeco (did:web:ia.reeco.eco) as its Digital Product Passport issuer. The passport carries composition, laboratory test evidence (yarn-level antibacterial report ISO 20743, Chimicambiente 26RP13239, 30 Oct 2026; 50-wash and odour tests on the finished garment pending) and a life-cycle climate footprint shown only with method, scope, source and date. Status: pre-launch preview (kitosan.it live as coming soon, full launch planned shortly); this entry will be updated once the first live credential is issued.",
+                    "organizationName": "Reeco",
+                    "productionDeployment": "no",
+                    "status": "published",
+                    "updatedAt": "2026-12-17T23:34:51+01:00",
+                    "publishedAt": "2026-12-17T23:34:51+01:00",
+                    "tags": [
+                        "Digital Product Passport",
+                        "Textiles",
+                        "Chitosan",
+                        "Consumer transparency",
+                        "Verifiable Credentials",
+                        "ESPR"
+                    ],
+                    "links": {
+                        "personalWallets": [],
+                        "businessWallets": [],
+                        "issuers": [],
+                        "credentials": [],
+                        "organizations": [
+                            {
+                                "refId": "org:reeco",
+                                "labelRaw": "Reeco",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            }
+                        ],
+                        "rps": []
+                    },
+                    "interactionModes": [
+                        "remote"
+                    ],
+                    "vcFormats": [
+                        "sd_jwt_vc",
+                        "vcdm_2_0"
+                    ],
+                    "issuanceProtocols": [
+                        "oid4vci"
+                    ],
+                    "presentationProtocols": [
+                        "OpenID4VP"
+                    ],
+                    "interopProfiles": [],
+                    "themes": [
+                        "digital_product_passports"
+                    ],
+                    "moreInfoUrl": "https://kitosan.it",
+                    "userJourney": "1. Reeco verifies the lab reports and composition declared by Kito-san. 2. Reeco issues a W3C Verifiable Credential (DPP) for each garment model/variant from did:web:ia.reeco.eco over OpenID4VCI. 3. A QR code on the garment or packaging resolves to the passport. 4. Consumers or authorities verify the passport over OpenID4VP against the published DID document.",
                     "country": "IT"
                 }
             ]
