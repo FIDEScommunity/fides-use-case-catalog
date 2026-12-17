@@ -1,7 +1,7 @@
 {
     "schemaVersion": "1.0.0",
     "catalogType": "use-case-catalog",
-    "generatedAt": "2026-12-10T11:13:37+00:00",
+    "generatedAt": "2026-12-17T22:32:43+00:00",
     "organizations": [
         {
             "orgSlug": "2060-io",
@@ -2994,6 +2994,102 @@
             "orgId": "org:credenco",
             "orgName": "Credenco",
             "useCases": [
+                {
+                    "id": "komo-product-certificate-from-a-business-wallet-crBkP8",
+                    "sector": "manufacturing",
+                    "title": "KOMO product certificate from a business wallet",
+                    "summary": "Sanne handles certification at Alkondor Geveltechniek, a maker of aluminium window frames in Hengelo. To sell with the KOMO mark, Alkondor needs a product certificate under BRL 2701. She signs in at the fictional certification body Keurhof with her Personal ID, supplies the company particulars from the business wallet, and receives the certificate in that wallet. Keurhof is fictional. BRL 2701 is a real scheme. No real certificate is issued.",
+                    "organizationName": "Credenco",
+                    "productionDeployment": "no",
+                    "status": "published",
+                    "updatedAt": "2026-12-17T23:32:43+01:00",
+                    "publishedAt": "2026-12-17T23:32:43+01:00",
+                    "tags": [
+                        "product certification",
+                        "KOMO",
+                        "BRL 2701",
+                        "business wallet",
+                        "KVK"
+                    ],
+                    "links": {
+                        "personalWallets": [
+                            {
+                                "refId": "credenco-wallet",
+                                "labelRaw": "Credenco Wallet",
+                                "url": "https://www.credenco.com",
+                                "source": "catalog",
+                                "walletType": "personal"
+                            }
+                        ],
+                        "businessWallets": [
+                            {
+                                "refId": "credenco-business-wallet",
+                                "labelRaw": "Credenco Business Wallet",
+                                "url": "https://www.credenco.com",
+                                "source": "catalog",
+                                "walletType": "organizational"
+                            }
+                        ],
+                        "issuers": [],
+                        "credentials": [
+                            {
+                                "refId": "cred:eu:pid",
+                                "labelRaw": "PID",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            },
+                            {
+                                "refId": "cred:webuild:eucc",
+                                "labelRaw": "EU Company Certificate",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            },
+                            {
+                                "refId": "cred:webuild:ebw-oid",
+                                "labelRaw": "EBW Owner Identification Data (EBW-OID)",
+                                "url": null,
+                                "source": "catalog",
+                                "walletType": null
+                            }
+                        ],
+                        "organizations": [
+                            {
+                                "refId": "org:credenco",
+                                "labelRaw": "Credenco",
+                                "url": "https://www.credenco.com",
+                                "source": "catalog",
+                                "walletType": null
+                            }
+                        ],
+                        "rps": []
+                    },
+                    "interactionModes": [
+                        "remote"
+                    ],
+                    "vcFormats": [
+                        "mdoc",
+                        "sd_jwt_vc"
+                    ],
+                    "issuanceProtocols": [
+                        "oid4vci"
+                    ],
+                    "presentationProtocols": [
+                        "OpenID4VP"
+                    ],
+                    "interopProfiles": [
+                        "DIIP v4",
+                        "HAIP v1"
+                    ],
+                    "themes": [
+                        "organizational_identity",
+                        "digital_product_passports"
+                    ],
+                    "moreInfoUrl": "https://playground.credenco.com/",
+                    "userJourney": "1. Collect Sanne's Personal ID into the personal wallet. The data is fictional.\n2. At the KVK, sign in with that Personal ID and collect two attestations into Alkondor's business wallet: the register extract (EUCC) and the EBW OID.\n3. At Keurhof, sign in by scanning a QR code with the personal wallet. Name and date of birth are enough. There is no account.\n4. Present the register extract and the EBW OID from the business wallet. Keurhof checks that Sanne is named as someone who may act for Alkondor.\n5. The portal issues the KOMO product certificate under BRL 2701 into the business wallet. The holder comes from the register extract. The product and its performance come from Keurhof's file.",
+                    "country": "NL"
+                },
                 {
                     "id": "digital-certificate-of-good-conduct-vog-as-a-verifiable-credential-yjw4BC",
                     "sector": "public_sector",
