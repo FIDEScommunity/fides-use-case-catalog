@@ -1,7 +1,7 @@
 {
     "schemaVersion": "1.0.0",
     "catalogType": "use-case-catalog",
-    "generatedAt": "2026-12-17T22:35:11+00:00",
+    "generatedAt": "2026-12-19T16:05:06+00:00",
     "organizations": [
         {
             "orgSlug": "2060-io",
@@ -9853,12 +9853,12 @@
                     "id": "reeco-textile-dpp-the-supply-chain-verified-independently-of-the-brands-systems-CH9jvV",
                     "sector": "supply_chain",
                     "title": "Reeco Textile DPP : the supply chain verified independently of the brand's systems",
-                    "summary": "Textile passports today publish what a brand exports from its PLM. A signature makes that tamper-evident, not true. Reeco verifies the chain itself, from outside the brand's systems: every supplier lodges its documents directly with Reeco, and a proprietary mass balance, carrying the indices and the PEF calculation, bounds each claim to its certified evidence. No signed claim survives in excess of what the certificates cover.\nThe passport is issued from that result: a W3C Verifiable Credential from did:web:ia.reeco.eco, delivered over OpenID4VCI to an organisational or personal wallet, presented back over OpenID4VP and verified against the published DID document, eleven checks including holder key binding. Verification is the product; the passport is what verification leaves behind.\nThere is a date on this. From 27 September 2026, Directive (EU) 2024/825 makes a generic environmental claim an unfair practice: only specific, substantiated claims survive, and substantiation is not a publishing problem.\nNo textile DPP can be conforming yet: the delegated act is not adopted and service providers cannot register. This is a pilot, and says so. The stack is live and public.",
+                    "summary": "Reeco Textile DPP verifies supply-chain evidence before issuing a Digital Product Passport, independently of the brand's systems. Declared lot composition and sustainability claims are reconciled against tier-by-tier supplier certificates and mass-balance quantities; unsupported claims are never signed at the declared value.\n\nPassports are issued as W3C Verifiable Credentials from did:web:ia.reeco.eco (UNTP 0.7.0 and EU Core 2.0.0) with unit-level GS1 Digital Link IDs (AI 01/10/21), delivered over OpenID4VCI to Reeco Wallet and wallets in the T-Wallet Federation, and verified over OpenID4VP with DID and holder key-binding checks.\n\nThe live stack implements EU DPP Registry OpenAPI 2.0.0 M2M integration (private_key_jwt ES384/ES512) and self-hosted OAuth 2.0/JWKS, already validated ITEM_COMPLIANT on the European Commission ACC registry with an issued URID. With Directive (EU) 2024/825 in force since 27 September 2026, only substantiated claims stand; while the EU textile delegated act is still pending, the stack is live and registry-ready.",
                     "organizationName": "Reeco",
-                    "productionDeployment": "no",
+                    "productionDeployment": "yes",
                     "status": "published",
-                    "updatedAt": "2026-12-17T23:35:10+01:00",
-                    "publishedAt": "2026-12-17T23:35:10+01:00",
+                    "updatedAt": "2026-12-19T17:05:05+01:00",
+                    "publishedAt": "2026-12-19T17:05:05+01:00",
                     "tags": [
                         "Digital Product Passport",
                         "DPP",
@@ -9873,7 +9873,13 @@
                         "ESPR",
                         "UNTP",
                         "GS1 Digital Link",
-                        "Data Interoperability"
+                        "EU DPP Registry",
+                        "Core 2.0.0",
+                        "OpenID4VCI",
+                        "OpenID4VP",
+                        "T-Wallet Federation",
+                        "EUDI Wallet",
+                        "DID:web"
                     ],
                     "links": {
                         "personalWallets": [
@@ -9936,7 +9942,9 @@
                     "presentationProtocols": [
                         "OpenID4VP"
                     ],
-                    "interopProfiles": [],
+                    "interopProfiles": [
+                        "EUDI Wallet ARF"
+                    ],
                     "themes": [
                         "compliance_reporting",
                         "digital_product_passports"
@@ -9956,7 +9964,7 @@
                         "provider": "youtube"
                     },
                     "moreInfoUrl": "https://reeco.eco",
-                    "userJourney": "1. A brand declares the composition and sustainability claims for a production lot and\n   supplies the supply-chain documents for each tier.\n2. Before anything is signed, Reeco checks the declared claim against the certified\n   evidence. If the evidence does not support the claim, the passport is not issued at the\n   declared value.\n3. The passport is issued as a UNTP 0.7.0 Verifiable Credential signed with Ed25519, with\n   a GS1 Digital Link identifier at unit level (AI 01 / 10 / 21) as its subject id.\n4. A consumer scans the QR on the garment. The GS1 Digital Link resolver returns the\n   passport in a plain-language view; the credential status is resolved live, so a\n   superseded or revoked claim never reads as valid.\n5. A repairer or recycler reads material and end-of-life data from the same identifier.\n6. A market surveillance authority retrieves the same passport, verifies the signature\n   against the published DID document, and can retrieve the archived version from the\n   independent back-up service if the primary is unavailable.",
+                    "userJourney": "1. A brand declares lot composition and sustainability claims and uploads tier-by-tier supplier certificates and batch records.\n2. Before signing, Reeco verifies certificates and reconciles supply-chain quantities (mass balance). Claims not backed by evidence are blocked or downgraded.\n3. Reeco issues the passport as a W3C Verifiable Credential (UNTP 0.7.0 / EU Semantic Core 2.0.0) signed by did:web:ia.reeco.eco with a unit-level GS1 Digital Link URI (AI 01/10/21).\n4. The credential is delivered over OpenID4VCI to Reeco Wallet or participating T-Wallet Federation / EUDI wallets, with multi-year regulated retention on Reeco's self-hosted OAuth 2.0/JWKS backend.\n5. Reeco submits the passport M2M to the EU DPP Registry (OpenAPI 2.0.0, private_key_jwt ES384); the Commission backend fetches and validates the JSON directly from ia.reeco.eco and issues the URID (already tested ITEM_COMPLIANT on EU ACC).\n6. Verifiers scan the GS1 Digital Link or request an OpenID4VP presentation, validating DID, signatures, and holder key binding.",
                     "country": "IT"
                 },
                 {
