@@ -12,8 +12,8 @@
       "organizationName": "Reeco",
       "productionDeployment": "yes",
       "status": "published",
-      "updatedAt": "2026-12-19T17:05:05+01:00",
-      "publishedAt": "2026-12-19T17:05:05+01:00",
+      "updatedAt": "2026-12-20T07:45:40+01:00",
+      "publishedAt": "2026-12-20T07:45:40+01:00",
       "tags": [
         "Digital Product Passport",
         "DPP",
@@ -110,12 +110,12 @@
       "imageUrl": "https://reeco.eco/assets/img/reeco-dpp-cover-v2.webp",
       "videos": [
         {
-          "url": "https://youtu.be/iTgmqVRT2to",
+          "url": "https://youtu.be/zIqcGOecIoY",
           "provider": "youtube"
         }
       ],
       "video": {
-        "url": "https://youtu.be/iTgmqVRT2to",
+        "url": "https://youtu.be/zIqcGOecIoY",
         "provider": "youtube"
       },
       "moreInfoUrl": "https://reeco.eco",
