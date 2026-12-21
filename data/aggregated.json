@@ -1,10 +1,98 @@
 {
   "schemaVersion": "1.0.0",
   "catalogType": "use-case-catalog",
-  "lastUpdated": "2026-12-20T06:45:58.569Z",
+  "lastUpdated": "2026-12-21T06:41:06.253Z",
   "generator": "fides-use-case-catalog crawler",
-  "count": 106,
+  "count": 107,
   "useCases": [
+    {
+      "id": "kito-san-verifiable-digital-product-passport-for-chitosan-infused-textile-apparel-Yqhh96",
+      "sector": "supply_chain",
+      "title": "Kito-san — Verifiable Digital Product Passport for Chitosan-Infused Textile Apparel",
+      "summary": "Kito-san is an Italian underwear and apparel line crafted with chitosan-infused natural fibers, backed in production by a verifiable Digital Product Passport issued on Reeco infrastructure.\n\n1. Each garment carries a unit-level GS1 Digital Link QR code (AI 01/10/21) linking directly to its live Digital Product Passport.\n2. Lot composition, yarn origin, and chitosan treatment claims are reconciled tier-by-tier against supplier certificates and mass-balance records before issuance.\n3. Passports are issued as W3C Verifiable Credentials (UNTP 0.7.0 and EU Core 2.0.0) from did:web:ia.reeco.eco over OpenID4VCI.\n4. Consumers, retailers, and authorities verify each passport over OpenID4VP against the published DID document.",
+      "organizationName": "Reeco",
+      "productionDeployment": "yes",
+      "status": "published",
+      "updatedAt": "2026-12-21T07:40:44+01:00",
+      "publishedAt": "2026-12-21T07:40:44+01:00",
+      "tags": [
+        "Digital Product Passport",
+        "Textiles",
+        "Chitosan",
+        "Consumer transparency",
+        "GS1 Digital Link",
+        "UNTP",
+        "ESPR",
+        "OpenID4VCI",
+        "OpenID4VP",
+        "Verifiable Credentials"
+      ],
+      "links": {
+        "personalWallets": [],
+        "businessWallets": [
+          {
+            "refId": "reeco-wallet",
+            "labelRaw": "Reeco Wallet",
+            "url": "https://reeco.eco",
+            "source": "catalog",
+            "walletType": "organizational"
+          }
+        ],
+        "issuers": [
+          {
+            "refId": "issuer:reeco:dppissuer:test",
+            "labelRaw": "Reeco DPP Issuer",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "credentials": [
+          {
+            "refId": "cred:uncefact:dpp",
+            "labelRaw": "Digital Product Passport",
+            "url": null,
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "organizations": [
+          {
+            "refId": "org:reeco",
+            "labelRaw": "Reeco",
+            "url": "https://reeco.eco",
+            "source": "catalog",
+            "walletType": null
+          }
+        ],
+        "rps": []
+      },
+      "interactionModes": [
+        "remote"
+      ],
+      "vcFormats": [
+        "sd_jwt_vc",
+        "vcdm_2_0"
+      ],
+      "issuanceProtocols": [
+        "oid4vci"
+      ],
+      "presentationProtocols": [
+        "OpenID4VP"
+      ],
+      "interopProfiles": [],
+      "themes": [
+        "digital_product_passports"
+      ],
+      "imageUrls": [
+        "https://fides.community/app/uploads/2026/12/kitosan-fides-cover-16x9-1.png",
+        "https://fides.community/app/uploads/2026/12/logo.png"
+      ],
+      "imageUrl": "https://fides.community/app/uploads/2026/12/kitosan-fides-cover-16x9-1.png",
+      "moreInfoUrl": "https://kitosan.it",
+      "userJourney": "1. Each garment carries a unit-level GS1 Digital Link QR code (AI 01/10/21) linking directly to its live Digital Product Passport.\n2. Lot composition, yarn origin, and chitosan treatment claims are reconciled tier-by-tier against supplier certificates and mass-balance records before issuance.\n3. Passports are issued as W3C Verifiable Credentials (UNTP 0.7.0 and EU Core 2.0.0) from did:web:ia.reeco.eco over OpenID4VCI.\n4. Consumers, retailers, and authorities verify each passport over OpenID4VP against the published DID document.",
+      "country": "IT"
+    },
     {
       "id": "reeco-textile-dpp-the-supply-chain-verified-independently-of-the-brands-systems-CH9jvV",
       "sector": "supply_chain",
