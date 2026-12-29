@@ -12,8 +12,8 @@
       "organizationName": "Government of British Columbia",
       "productionDeployment": "yes",
       "status": "published",
-      "updatedAt": "2026-12-10T12:13:37+01:00",
-      "publishedAt": "2026-12-10T12:13:37+01:00",
+      "updatedAt": "2026-12-29T08:37:50+01:00",
+      "publishedAt": "2026-12-29T08:37:50+01:00",
       "tags": [
         "Mines Digital Trust",
         "critical minerals",
@@ -39,13 +39,6 @@
         "issuers": [
           {
             "refId": null,
-            "labelRaw": "BC Ministry of Mines and Critical Minerals",
-            "url": "https://www2.gov.bc.ca/gov/content/governments/organizational-structure/ministries-organizations/ministries/mining",
-            "source": "manual",
-            "walletType": null
-          },
-          {
-            "refId": null,
             "labelRaw": "Mining Association of Canada",
             "url": "https://mining.ca/",
             "source": "manual",
@@ -62,6 +55,13 @@
             "refId": null,
             "labelRaw": "Responsible Mining Initiative",
             "url": "https://www.responsiblebusiness.org/",
+            "source": "manual",
+            "walletType": null
+          },
+          {
+            "refId": null,
+            "labelRaw": "BC Ministry of Mines and Critical Minerals",
+            "url": "https://mines.nrs.gov.bc.ca/",
             "source": "manual",
             "walletType": null
           }
