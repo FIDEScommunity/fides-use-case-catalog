@@ -1,0 +1,774 @@
+/*
+ * Explore by theme / sector (Paper "Explore · Themes" 12690/2501 and "Explore · Sectors" 9650/2501, page 03).
+ * Values come from the Paper artboards (get_jsx): H1 36/42, lead 18/28, choice 16/24 600 with 10/18 padding and a
+ * #AEBACA border, chosen choice #0848A3 with white text, hero title 48/52 and intro 19/29, 448×252 image slot,
+ * "On this page" bar with 14px block padding, card 22/28 with a 2px brand top line, relation heading 26/32.
+ * Mobile values step down to the shared design-system sizes. Colours use the design-system tokens.
+ */
+
+.fides-ds .fides-explore__page {
+  padding-top: var(--fides-ds-space-5, 24px);
+  padding-bottom: var(--fides-ds-space-6, 32px);
+}
+
+.fides-ds .fides-explore__head {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--fides-ds-line, #e4e4e4);
+}
+
+.fides-ds .fides-explore__crumb {
+  margin: 0;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Heading = the chosen name (or the page name without a choice); on phones the "Change" action sits beside it. */
+.fides-ds .fides-explore__titlerow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.fides-ds .fides-explore__title {
+  margin: 0;
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-explore__title:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: 4px;
+}
+
+.fides-ds .fides-explore__change {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fides-ds .fides-explore__change:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: 2px;
+}
+
+/* Below 1100px, after a choice: the list is folded away until "Change …" (or the #anchor target) opens it. Without a choice
+   or on a wide screen every choice stays visible. */
+@media (max-width: 1099px) {
+  .fides-ds .fides-explore:not([data-selected=""]) .fides-explore__change {
+    display: inline-flex;
+  }
+
+  .fides-ds .fides-explore:not([data-selected=""]):not(.is-js) .fides-explore__choices:not(.is-open):not(:target),
+  .fides-ds .fides-explore.is-js:not([data-selected=""]) .fides-explore__choices:not(.is-open) {
+    display: none;
+  }
+}
+
+.fides-ds .fides-explore__lead {
+  margin: 0;
+  max-width: 720px;
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.fides-ds .fides-explore__notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--fides-ds-error, #a12622);
+  background: var(--fides-ds-soft, #f2f7ff);
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.fides-ds .fides-explore__choices-label {
+  margin: 0 0 8px;
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.fides-ds .fides-explore__choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-explore__choice-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.fides-ds .fides-explore__choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  box-sizing: border-box;
+  border: 1px solid #aebaca;
+  background: var(--fides-ds-ground, #ffffff);
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fides-ds .fides-explore__choice:hover {
+  background: var(--fides-ds-soft, #f2f7ff);
+  border-color: var(--fides-ds-link, #0848a3);
+}
+
+.fides-ds .fides-explore__choice.is-current,
+.fides-ds .fides-explore__choice[aria-current="true"] {
+  border-color: var(--fides-ds-link, #0848a3);
+  background: var(--fides-ds-link, #0848a3);
+  color: #ffffff;
+}
+
+/* Themes: three columns like the Paper chips (32% wide), one column on a phone. */
+.fides-ds .fides-explore__choice-list--theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fides-ds .fides-explore__choice-list--theme .fides-explore__choice {
+  height: 100%;
+}
+
+.fides-ds .fides-explore__start {
+  margin-top: 18px;
+  padding: 28px 24px;
+  border-left: 3px solid var(--fides-ds-brand, #0a6ef3);
+  background: var(--fides-ds-soft, #f2f7ff);
+}
+
+.fides-ds .fides-explore__start-title {
+  margin: 0 0 12px;
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.fides-ds .fides-explore__start p {
+  margin: 0;
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.fides-ds .fides-explore__start-title:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: 4px;
+}
+
+/* Chosen overview */
+.fides-ds .fides-explore__hero--no-image .fides-explore__intro {
+  max-width: none;
+}
+
+.fides-ds .fides-explore__hero {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding-top: 24px;
+}
+
+.fides-ds .fides-explore__hero-text:empty {
+  display: none;
+}
+
+.fides-ds .fides-explore__intro {
+  max-width: 720px;
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.fides-ds .fides-explore__intro > * {
+  margin: 0 0 12px;
+}
+
+.fides-ds .fides-explore__intro > :last-child {
+  margin-bottom: 0;
+}
+
+.fides-ds .fides-explore__intro a {
+  color: var(--fides-ds-link, #0848a3);
+  font-weight: 600;
+}
+
+.fides-ds .fides-explore__figure {
+  margin: 0;
+  width: 100%;
+  background: var(--fides-ds-soft, #f2f7ff);
+  border: 1px solid var(--fides-ds-section-divider, #8fa8c6);
+}
+
+.fides-ds .fides-explore__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 252px;
+  object-fit: cover;
+}
+
+/* "On this page": the shared section bar (tiles .fides-ds-section-nav). Sticky from the moment the bar reaches the top, like the use
+   case detail page. On a phone the bar is one 48px row that folds the list away (the list opens below it and closes after a link). */
+.fides-ds .fides-explore__sections {
+  position: sticky;
+  top: var(--wp-admin--admin-bar--height, 0px);
+  z-index: 5;
+  margin-top: 24px;
+}
+
+.fides-ds .fides-explore__sections > summary {
+  min-height: 48px;
+}
+
+.fides-ds .fides-explore__sections[open] {
+  max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
+  overflow-y: auto;
+}
+
+.fides-ds .fides-explore__sections ul {
+  margin: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-explore__sections li {
+  margin: 0;
+}
+
+.fides-ds .fides-explore__list a:hover,
+.fides-ds .fides-explore__card-title a:hover {
+  text-decoration: underline;
+}
+
+/* Anchors and focus never end up under the sticky bar (48px on a phone, 56px from 1100px, plus air). */
+.fides-ds .fides-explore__section {
+  scroll-margin-top: 64px;
+  padding-top: 32px;
+}
+
+.fides-ds .fides-explore__result a,
+.fides-ds .fides-explore__result summary {
+  scroll-margin-top: 72px;
+}
+
+.fides-ds .fides-explore__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.fides-ds .fides-explore__h2 {
+  margin: 0;
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.fides-ds .fides-explore__h2--small {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.fides-ds .fides-explore__count {
+  margin: 4px 0 0;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Use cases: the catalog row card (Fides_DS_Card, variant row) in a compact size. */
+.fides-ds .fides-explore__cards {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-explore__card-item {
+  margin: 0;
+  padding: 0;
+  scroll-margin-top: 72px;
+}
+
+.fides-ds .fides-explore__cards .fides-ds-card--row {
+  padding-block: 14px;
+}
+
+.fides-ds .fides-explore__cards .fides-ds-card--row .fides-ds-card__title {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.fides-ds .fides-explore__cards .fides-ds-card--row .fides-ds-card__body {
+  gap: 6px;
+}
+
+.fides-ds .fides-explore__cards .fides-ds-card--row .fides-ds-card__summary {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-explore__cards .fides-ds-card--row .fides-ds-card__media {
+  width: 128px;
+  height: 80px;
+}
+
+@container fides-ds-cards (min-width: 600px) {
+  .fides-ds .fides-explore__cards .fides-ds-card--row:not(.fides-ds-card--no-media) {
+    grid-template-columns: 128px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+}
+
+/* Status badge: the shared catalog card badge (same style as the use case overview), no local override. */
+
+.fides-ds .fides-explore__lang-note {
+  margin: 4px 0 0;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Said once above the credential type, organisation and wallet lists. */
+.fides-ds .fides-explore__relations-note {
+  margin: 24px 0 0;
+  padding: 10px 16px;
+  border-left: 3px solid var(--fides-ds-brand, #0a6ef3);
+  background: var(--fides-ds-soft, #f2f7ff);
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-explore__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 48px;
+  align-items: start;
+}
+
+.fides-ds .fides-explore__list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-explore__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--fides-ds-line, #e4e4e4);
+}
+
+.fides-ds .fides-explore__row--logo {
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+}
+
+.fides-ds .fides-explore__row-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Logo: fixed 40x40 box, so a missing or failing logo never moves the list. */
+.fides-ds .fides-explore__logo {
+  width: 40px;
+  height: 40px;
+  aspect-ratio: auto;
+  flex: none;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+.fides-ds .fides-explore__logo .fides-ds-card__fallback {
+  padding: 0;
+  border: 0;
+  background: var(--fides-ds-soft, #f2f7ff);
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.fides-ds .fides-explore__row-name,
+.fides-ds .fides-explore__plain-name {
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-explore__plain-name {
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-weight: 500;
+}
+
+.fides-ds .fides-explore__link {
+  color: var(--fides-ds-link, #0848a3);
+  text-decoration: none;
+}
+
+.fides-ds .fides-explore__link:hover {
+  text-decoration: underline;
+}
+
+.fides-ds .fides-explore__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-explore__chip {
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--fides-ds-soft-line, #c9d8ee);
+  background: var(--fides-ds-soft, #f2f7ff);
+  color: var(--fides-ds-ink, #0e0e0e);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.fides-ds .fides-explore__from {
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-explore__from summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--fides-ds-muted, #4a4a4a);
+  cursor: pointer;
+}
+
+.fides-ds .fides-explore__from summary {
+  list-style: none;
+}
+
+.fides-ds .fides-explore__from summary::-webkit-details-marker {
+  display: none;
+}
+
+.fides-ds .fides-explore__from summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 16px;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 13px;
+}
+
+.fides-ds .fides-explore__from[open] summary::before {
+  content: "▾";
+}
+
+.fides-ds .fides-explore__from summary:focus-visible,
+.fides-ds .fides-explore__link:focus-visible,
+.fides-ds .fides-explore__from-list a:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: 2px;
+}
+
+.fides-ds .fides-explore__from-list {
+  margin: 2px 0 6px;
+  padding: 0 0 0 18px;
+}
+
+.fides-ds .fides-explore__from-list li {
+  margin: 0;
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-explore__from-list a {
+  color: var(--fides-ds-link, #0848a3);
+}
+
+.fides-ds .fides-explore__case-role {
+  color: var(--fides-ds-muted, #4a4a4a);
+}
+
+.fides-ds .fides-explore__check {
+  margin-left: 6px;
+}
+
+.fides-ds .fides-explore__more {
+  margin: 4px 0 0;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-explore__empty {
+  margin-top: 24px;
+  padding: 24px;
+  border-left: 3px solid var(--fides-ds-brand, #0a6ef3);
+  background: var(--fides-ds-soft, #f2f7ff);
+}
+
+.fides-ds .fides-explore__empty-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.fides-ds .fides-explore__empty p {
+  margin: 0 0 8px;
+  color: var(--fides-ds-body, #2a2a2a);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.fides-ds .fides-explore__again {
+  margin: 32px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--fides-ds-line, #e4e4e4);
+  text-align: right;
+}
+
+@media (min-width: 600px) {
+  .fides-ds .fides-explore__choice-list--theme {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (min-width: 1100px) {
+  .fides-ds .fides-explore__title {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  /* Wide: all choices are always visible, the phone action is not needed. */
+  .fides-ds .fides-explore__change {
+    display: none !important;
+  }
+
+  .fides-ds .fides-explore__sections {
+    margin-top: 32px;
+  }
+
+  .fides-ds .fides-explore__result a,
+  .fides-ds .fides-explore__result summary {
+    scroll-margin-top: 80px;
+  }
+
+  .fides-ds .fides-explore__section {
+    scroll-margin-top: 80px;
+  }
+
+  .fides-ds .fides-explore__card-item {
+    scroll-margin-top: 88px;
+  }
+
+  .fides-ds .fides-explore__choice-list--theme {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fides-ds .fides-explore__intro {
+    font-size: 19px;
+    line-height: 29px;
+  }
+
+  .fides-ds .fides-explore__hero {
+    grid-template-columns: minmax(0, 1fr) 448px;
+    gap: 56px;
+  }
+
+  .fides-ds .fides-explore__hero--no-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fides-ds .fides-explore__hero--no-image .fides-explore__intro {
+    max-width: none;
+  }
+
+  .fides-ds .fides-explore__h2 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .fides-ds .fides-explore__h2--small {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .fides-ds .fides-explore__card-title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .fides-ds .fides-explore__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 48px;
+  }
+
+  .fides-ds .fides-explore__columns--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Relations of one use case, closed under its card. */
+.fides-ds .fides-explore__case-rel {
+  margin: 4px 0 8px;
+}
+.fides-ds .fides-explore__case-rel > summary {
+  display: inline-block;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.fides-ds .fides-explore__case-rel > summary:focus-visible {
+  outline: 2px solid var(--fides-ds-brand, #0a6ef3);
+  outline-offset: 2px;
+}
+.fides-ds .fides-explore__case-group {
+  margin-top: 12px;
+}
+.fides-ds .fides-explore__case-group .fides-explore__h3 {
+  font-size: 16px;
+  line-height: 22px;
+}
+.fides-ds .fides-explore__case-group .fides-explore__list {
+  margin-top: 8px;
+}
+
+/* Explore the catalogs: compact rows (image, name, one description line). */
+.fides-ds .fides-explore__how {
+  margin: 8px 0 0;
+}
+.fides-ds .fides-explore__how > summary {
+  display: inline-block;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.fides-ds .fides-explore__how > summary:focus-visible {
+  outline: 2px solid var(--fides-ds-brand, #0a6ef3);
+  outline-offset: 2px;
+}
+.fides-ds .fides-explore__how-list {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+}
+.fides-ds .fides-explore__how-list li {
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.fides-ds .fides-explore__catalog .fides-ds-card__summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fides-ds .fides-explore__catalog .fides-ds-card__tags,
+.fides-ds .fides-explore__catalog .fides-ds-card__facts {
+  display: none;
+}
+
+/* Explore the catalogs: compact record rows per catalog type. The basis is in "How are these selected?". */
+.fides-ds .fides-explore__catalog {
+  margin-top: 40px;
+}
+.fides-ds .fides-explore__catalog-card {
+  display: contents;
+}
+.fides-ds .fides-explore__catalog-type {
+  margin-top: 28px;
+}
+.fides-ds .fides-explore__catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.fides-ds .fides-explore__h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--fides-ds-ink, #111);
+}
+.fides-ds .fides-explore__basis {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fides-ds-border, #d6dbe3);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--fides-ds-body, #2a2a2a);
+  background: #fff;
+}
+.fides-ds .fides-explore__basis--direct {
+  border-color: var(--fides-ds-brand, #0a6ef3);
+  color: var(--fides-ds-brand, #0a6ef3);
+}
+.fides-ds .fides-explore__basis-text {
+  margin: 6px 0 12px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--fides-ds-body, #2a2a2a);
+}
+.fides-ds .fides-explore__also {
+  margin: 4px 0 0;
+  padding-left: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fides-ds-muted, #55606e);
+}
+.fides-ds .fides-explore__also a {
+  color: var(--fides-ds-brand, #0a6ef3);
+}
+.fides-ds .fides-explore__catalog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.fides-ds .fides-explore__shown-count {
+  color: var(--fides-ds-muted, #55606e);
+}
+.fides-ds .fides-explore__all-count {
+  font-weight: 400;
+}

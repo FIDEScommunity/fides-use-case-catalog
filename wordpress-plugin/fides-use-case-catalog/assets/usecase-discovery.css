@@ -671,3 +671,225 @@
     min-height: 104px;
   }
 }
+
+/* ---------- Homepage index: "Digital trust in practice" (Paper 25.15) ---------- */
+
+.fides-ds.fides-uc-index {
+  width: 100%;
+}
+
+.fides-ds .fides-uc-index__inner {
+  display: grid;
+  gap: var(--fides-ds-space-4, 16px);
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 32px var(--fides-ds-gutter, 20px) 28px;
+}
+
+/* More air after the readiness block and before the blue band on desktop (48-64px). */
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-index__inner {
+    padding-block: 56px 48px;
+  }
+}
+
+.fides-ds .fides-uc-index__title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-uc-index__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-1, 4px) var(--fides-ds-space-5, 24px);
+}
+
+.fides-ds .fides-uc-index__lead,
+.fides-ds .fides-uc-index__total {
+  margin: 0;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+/* The sentence takes the free width and wraps only when it has to; the total stays on one line next to it, or below on narrow screens. */
+.fides-ds .fides-uc-index__lead {
+  flex: 1 1 320px;
+  overflow-wrap: break-word;
+}
+
+.fides-ds .fides-uc-index__total {
+  flex: none;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.fides-ds .fides-uc-index__list {
+  display: grid;
+  gap: 0 var(--fides-ds-space-5, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two columns of three rows from 900px; the list order runs down the first column, then the second. */
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-index__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+  }
+}
+
+.fides-ds .fides-uc-index__row {
+  margin: 0;
+  border-top: 1px solid var(--fides-ds-line, #e4e4e4);
+}
+
+.fides-ds .fides-uc-index__link {
+  display: flex;
+  align-items: center;
+  gap: var(--fides-ds-space-3, 12px);
+  min-height: 54px;
+  height: 100%;
+  padding-block: 8px;
+  color: var(--fides-ds-ink, #0e0e0e);
+  text-decoration: none;
+}
+
+.fides-ds .fides-uc-index__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: var(--fides-ds-soft, #f2f7ff);
+  color: var(--fides-ds-link, #0848a3);
+}
+
+.fides-ds .fides-uc-index__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-index__name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 23px;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-uc-index__count {
+  margin-left: 6px;
+  color: var(--fides-ds-muted, #4a4a4a);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.fides-ds .fides-uc-index__arrow {
+  flex: none;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  transition: transform 120ms ease;
+}
+
+/* Subtle row tint, lighter than the icon tile (soft), so the tile stays recognisable. */
+.fides-ds .fides-uc-index__link:hover {
+  background: #f8fbff;
+}
+
+.fides-ds .fides-uc-index__link:hover .fides-uc-index__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fides-ds .fides-uc-index__link:focus-visible .fides-uc-index__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fides-ds .fides-uc-index__link:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: -3px;
+}
+
+.fides-ds .fides-uc-index__empty {
+  margin: 0;
+  padding-block: var(--fides-ds-space-4, 16px);
+  border-top: 1px solid var(--fides-ds-line, #e4e4e4);
+}
+
+.fides-ds .fides-uc-index__all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fides-ds-space-2, 8px);
+  justify-self: start;
+  min-height: 44px;
+  color: var(--fides-ds-link, #0848a3);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  text-decoration: none;
+}
+
+.fides-ds .fides-uc-index__all:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fides-ds .fides-uc-index__all:focus-visible {
+  outline: 3px solid var(--fides-ds-link, #0848a3);
+  outline-offset: 2px;
+}
+
+/* Below two columns the count sits in a fixed position next to the arrow, so long names can wrap. */
+@media (max-width: 899px) {
+  .fides-ds .fides-uc-index__text {
+    display: contents;
+  }
+
+  .fides-ds .fides-uc-index__name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .fides-ds .fides-uc-index__count {
+    flex: none;
+    min-width: max(2.5ch, calc(var(--digits, 2) * 1ch));
+    margin-left: 0;
+    text-align: right;
+  }
+}
+
+/* Counted figures keep their final width, so rows do not shift while the numbers run. */
+.fides-ds .fides-uc-index__count,
+.fides-ds .fides-uc-index__figure {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.fides-ds .fides-uc-index__figure {
+  min-width: calc(var(--digits, 2) * 1ch);
+}
+
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-index__count {
+    min-width: calc(var(--digits, 2) * 1ch);
+  }
+}
+
+.fides-ds .fides-uc-index__figure {
+  text-align: right;
+}

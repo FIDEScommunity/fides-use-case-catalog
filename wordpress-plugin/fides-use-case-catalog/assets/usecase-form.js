@@ -122,17 +122,61 @@
   const howItWorksPlaceholder =
     "Walk through the process step by step from a user and organizational perspective. Explain how the different parties interact and where digital wallets and verifiable credentials are used throughout the flow.";
 
-  const sectionTitle = mode === "update" ? "Suggest an update" : "Use case overview";
-  const sectionIntroHtml =
+  const overviewUrl = String(config.overviewUrl || "").trim();
+  const explorerUrl = String(config.explorerUrl || "").trim();
+  const listingUrlBase = String(config.listingUrlBase || "").trim();
+  /** Update opened from a record page (?usecase=): Back and Cancel return to that record. */
+  const enteredFromRecord = mode === "update" && Boolean(selectedUseCaseId);
+
+  function recordUrl(useCaseId) {
+    const id = String(useCaseId || "").trim();
+    return listingUrlBase && id ? `${listingUrlBase}${encodeURIComponent(id)}/` : "";
+  }
+
+  /** Collapsible form section; `<details>` keeps its values when closed and exposes open/closed to assistive tech. */
+  function formSection(key, title, summary, bodyHtml, options) {
+    const opts = options || {};
+    return `
+      <details class="fides-form-section fides-form-accordion fides-cxf-section" id="fides-cxf-section-${key}" data-cxf-section="${key}"${opts.open ? " open" : ""}>
+        <summary class="fides-form-accordion-summary fides-cxf-section__summary">
+          <h2 class="fides-form-section-title fides-cxf-section__title" id="fides-cxf-section-${key}-title">${escapeHtml(title)}</h2>
+          <span class="fides-cxf-section__summary-text">${escapeHtml(summary)}</span>
+          <span class="fides-form-accordion-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="fides-form-accordion-panel fides-cxf-section__panel">
+          ${bodyHtml}
+        </div>
+      </details>`;
+  }
+
+  const NAV = [
+    ["overview", "Overview"],
+    ["media", "Media"],
+    ["technical", "Technical details"],
+    ["links", "Linked catalog items"]
+  ];
+  const pageTitle = mode === "update" ? "Update use case" : "Add a use case";
+  const pageLead =
     mode === "update"
-      ? `<p class="fides-form-section-intro">Search for a published use case, review the pre-filled details, and submit your proposed changes for review.</p>`
-      : `<p class="fides-form-section-intro">Describe the use case, its sector, and who is submitting it.</p>`;
-  const sectionBadgeHtml =
-    mode === "create" ? `<span class="fides-form-accordion-badge">About 3 minutes</span>` : "";
+      ? "Propose changes to an existing catalog listing. Every change is reviewed before publication."
+      : "Submit a new use case for review before it appears in the catalog.";
+  const sectionIntro =
+    mode === "update"
+      ? "Search for a published use case, review the pre-filled details, and submit your proposed changes for review."
+      : "Describe the use case, its sector, and who is submitting it.";
+  const backHref = enteredFromRecord ? recordUrl(selectedUseCaseId) || overviewUrl : overviewUrl;
+  const backLabel = enteredFromRecord && recordUrl(selectedUseCaseId) ? "Back to the use case" : "Back to Use cases";
+  const crumbsHtml =
+    explorerUrl && overviewUrl
+      ? `<nav class="fides-ph__crumbs fides-cxf-crumbs" aria-label="Breadcrumb"><ol><li><a href="${escapeHtml(explorerUrl)}">Ecosystem Explorer</a></li><li><a href="${escapeHtml(overviewUrl)}">Use cases</a></li><li><span aria-current="page">${escapeHtml(pageTitle)}</span></li></ol></nav>`
+      : "";
+
   const updatePickerHtml =
     mode === "update"
-      ? `<div id="fides-use-case-update-picker" class="fides-form-section-body fides-use-case-update-picker-body">
+      ? `<div id="fides-use-case-update-picker" class="fides-cxf-picker fides-use-case-update-picker-body">
             <div id="fides-use-case-search-block" class="fides-linked-field">
+              <h2 class="fides-cxf-picker__title">Find a use case</h2>
+              <p class="fides-form-section-intro">${escapeHtml(sectionIntro)}</p>
               <label for="fides-use-case-search">Find use case *</label>
               <p class="fides-help">Search the published use case catalog by title or organization name.</p>
               <div class="fides-linked-inputs">
@@ -143,38 +187,95 @@
                 <ul id="fides-use-case-lookup-results" class="fides-lookup-results" role="listbox" aria-label="Search results"></ul>
               </div>
             </div>
-            <div id="fides-use-case-update-banner" class="fides-update-banner-row" hidden>
+            <div id="fides-use-case-update-banner" class="fides-update-banner-row fides-cxf-editing" hidden>
               <div class="fides-update-banner">
-                <span class="fides-update-banner-label">Updating:</span>
+                <span class="fides-update-banner-label">Editing</span>
                 <strong id="fides-use-case-update-name"></strong>
                 <code id="fides-use-case-update-id"></code>
               </div>
-              <button type="button" class="fides-secondary-btn" id="fides-use-case-change">Choose different</button>
+              <div class="fides-cxf-editing__actions">
+                <a id="fides-cxf-listing-link" class="fides-cxf-link" href="#" target="_blank" rel="noopener" hidden>View current listing<span class="fides-cxf-visually-hidden"> (opens in a new tab)</span></a>
+                <button type="button" class="fides-secondary-btn" id="fides-use-case-change">Choose different</button>
+              </div>
             </div>
           </div>`
       : "";
 
-  root.innerHTML = `
-    <section class="fides-use-case-card">
-      <form id="fides-use-case-form" class="fides-use-case-form${mode === "update" ? " fides-use-case-form--update" : ""}">
-        ${
-          mode === "update"
-            ? `<section class="fides-form-section fides-form-section-first" aria-labelledby="fides-overview-section-title">
-          <div class="fides-form-accordion-heading">
-            <h3 id="fides-overview-section-title" class="fides-form-section-title">${escapeHtml(sectionTitle)}</h3>
-          </div>
-          ${sectionIntroHtml}
-          ${updatePickerHtml}
-          <div id="fides-use-case-fields-wrap" hidden aria-hidden="true">`
-            : `<div id="fides-use-case-fields-wrap">
-        <section class="fides-form-section fides-form-section-first" aria-labelledby="fides-overview-section-title">
-          <div class="fides-form-accordion-heading">
-            <h3 id="fides-overview-section-title" class="fides-form-section-title">${escapeHtml(sectionTitle)}</h3>
-            ${sectionBadgeHtml}
-          </div>
-          ${sectionIntroHtml}`
-        }
+  const contactHtml = contactEmail
+    ? `<div class="fides-form-row">
+          <label for="fides-contact-email">Contact email *</label>
+          <p class="fides-help">Taken from your FIDES account</p>
+          <input id="fides-contact-email" class="fides-input-locked" type="email" value="${escapeHtml(contactEmail)}" readonly aria-readonly="true" tabindex="-1" />
+        </div>`
+    : `<p class="fides-form-message is-error">Your WordPress profile must have a valid email address before you can submit.</p>`;
+
+  const mediaSectionHtml = `
+          <p class="fides-form-section-intro">Images and demo videos appear on the catalog card and detail page. The first image or video thumbnail is used on the card. If you omit images, the catalog uses a thumbnail from your first video. If both are omitted, an AI-generated image is created from your use case description.</p>
+          <div class="fides-form-section-body fides-media-section-body">
+            <div class="fides-form-grid fides-media-grid">
+              <div class="fides-media-col">
+                <label>Cover images</label>
+                <p class="fides-help fides-media-col-help">Landscape images work best (16:9). Upload or paste URLs. The first image is used on the card.</p>
+                <div id="fides-image-rows" class="fides-media-rows" aria-live="polite"></div>
+              </div>
+              <div class="fides-media-col">
+                <label>Demo videos</label>
+                <p class="fides-help fides-media-col-help">YouTube or Vimeo links to demos of the flow.</p>
+                <div id="fides-video-rows" class="fides-media-rows" aria-live="polite"></div>
+              </div>
+            </div>
+            <p id="fides-image-upload-status" class="fides-lookup-hint" hidden></p>
+          </div>`;
+
+  const technicalSectionHtml = `
+          <p class="fides-form-section-intro">Select the protocols, formats, and profiles that apply to this use case.</p>
           <div class="fides-form-section-body">
+            ${technicalFieldsHtml}
+          </div>`;
+
+  const linksSectionHtml = `
+          <p class="fides-form-section-intro">Link wallets, issuers, credentials, and relying parties used in this use case. Search FIDES catalogs or add names manually when an item is not listed yet.</p>
+          <div id="fides-link-fields" class="fides-form-section-body"></div>`;
+
+  root.classList.add("fides-cxf", `fides-cxf--${mode}`);
+  root.innerHTML = `
+    <div class="fides-cxf-small" role="note">
+      <h1 class="fides-cxf-small__title">${escapeHtml(pageTitle)}</h1>
+      <p>Adding and updating a use case works on a larger screen (tablet in landscape, laptop or desktop). Open this page on a wider screen to continue.</p>
+      ${backHref ? `<p><a href="${escapeHtml(backHref)}">${escapeHtml(backLabel)}</a></p>` : ""}
+    </div>
+    <div class="fides-cxf-page">
+      <div class="fides-cxf-top">
+        ${backHref ? `<p class="fides-cxf-back"><a href="${escapeHtml(backHref)}">${escapeHtml(backLabel)}</a></p>` : ""}
+        ${crumbsHtml}
+      </div>
+      <header class="fides-cxf-intro">
+        <h1 class="fides-cxf-intro__title">${escapeHtml(pageTitle)}</h1>
+        <p class="fides-cxf-intro__lead">${escapeHtml(pageLead)}</p>
+      </header>
+      <section id="fides-cxf-done" class="fides-cxf-done" tabindex="-1" aria-labelledby="fides-cxf-done-title" hidden>
+        <span class="fides-cxf-done__icon" aria-hidden="true">&#10003;</span>
+        <h1 class="fides-cxf-done__title" id="fides-cxf-done-title"></h1>
+        <p class="fides-cxf-done__text" id="fides-cxf-done-text"></p>
+        <div class="fides-cxf-done__actions">
+          ${overviewUrl ? `<a class="fides-cxf-done__primary" href="${escapeHtml(overviewUrl)}">Back to Use cases</a>` : ""}
+          <button type="button" class="fides-cxf-cancel" id="fides-cxf-done-again">${mode === "update" ? "Update another use case" : "Add another use case"}</button>
+        </div>
+      </section>
+      <form id="fides-use-case-form" class="fides-use-case-form fides-use-case-form--cx${mode === "update" ? " fides-use-case-form--update" : ""}" novalidate>
+        ${updatePickerHtml}
+        <div class="fides-cxf-layout">
+          <nav class="fides-cxf-nav" aria-label="Form sections">
+            <ul>
+              ${NAV.map(([key, label]) => `<li${key === "overview" ? "" : " data-cxf-optional"}><a href="#fides-cxf-section-${key}" class="fides-cxf-nav__link" data-cxf-nav="${key}">${escapeHtml(label)}</a></li>`).join("")}
+            </ul>
+          </nav>
+          <div class="fides-cxf-main">
+            <section class="fides-form-section fides-cxf-section fides-cxf-section--static" id="fides-cxf-section-overview" data-cxf-section="overview" aria-labelledby="fides-cxf-section-overview-title">
+              <h2 class="fides-form-section-title fides-cxf-section__title fides-cxf-overview__title" id="fides-cxf-section-overview-title" tabindex="-1">Overview</h2>
+              <p class="fides-cxf-required">Fields marked * are required.</p>
+              ${mode === "update" ? "" : `<p class="fides-form-section-intro">${escapeHtml(sectionIntro)}</p>`}
+              <div id="fides-use-case-fields-wrap" class="fides-form-section-body fides-use-case-fields">
             <div class="fides-form-row">
               <label for="fides-title">Use case title *</label>
               <input id="fides-title" name="title" type="text" minlength="5" maxlength="120" required />
@@ -217,7 +318,7 @@
               <div id="fides-org-link-field"></div>
             </div>
             <div class="fides-submitter-block">
-              <div class="fides-form-grid fides-form-grid-pair fides-submitter-grid">
+              <div class="fides-submitter-grid">
                 <div class="fides-form-row">
                   <label for="fides-organization-name">Submitted by organization *</label>
                   <p id="fides-submitter-hint" class="fides-help fides-submitter-hint">Add at least one involved organization above before you can select who is submitting.</p>
@@ -225,15 +326,6 @@
                     <option value="">Select...</option>
                   </select>
                 </div>
-                ${
-                  contactEmail
-                    ? `<div class="fides-form-row">
-                  <label for="fides-contact-email">Contact email *</label>
-                  <p class="fides-help fides-contact-email-hint">Taken from your FIDES account</p>
-                  <input id="fides-contact-email" class="fides-input-locked" type="email" value="${escapeHtml(contactEmail)}" readonly aria-readonly="true" tabindex="-1" />
-                </div>`
-                    : `<div class="fides-form-row"><p class="fides-form-message is-error">Your WordPress profile must have a valid email address before you can submit.</p></div>`
-                }
               </div>
             </div>
             <div class="fides-form-row">
@@ -262,76 +354,34 @@
                 <input id="fides-more-info-url" name="moreInfoUrl" type="url" placeholder="https://…" />
               </div>
             </div>
-          </div>
-        ${mode === "create" ? "</section>" : ""}
-
-        <section class="fides-form-section" aria-labelledby="fides-media-section-title">
-          <div class="fides-form-accordion-heading">
-            <h3 id="fides-media-section-title" class="fides-form-section-title">Media</h3>
-            <span class="fides-form-accordion-badge">Optional</span>
-          </div>
-          <p class="fides-form-section-intro">Images and demo videos appear on the catalog card and detail page. The first image or video thumbnail is used on the card; all media are shown in the detail modal. If you omit images, the catalog uses a thumbnail from your first video. If both are omitted, an AI-generated image is created from your use case description.</p>
-          <div class="fides-form-section-body fides-media-section-body">
-            <div class="fides-form-grid fides-media-grid">
-              <div class="fides-media-col">
-                <label>Cover images</label>
-                <p class="fides-help fides-media-col-help">Landscape images work best (16:9). Upload or paste URLs. The first image is used on the card; the detail modal uses the same ratio.</p>
-                <div id="fides-image-rows" class="fides-media-rows" aria-live="polite"></div>
               </div>
-              <div class="fides-media-col">
-                <label>Demo videos</label>
-                <p class="fides-help fides-media-col-help">YouTube or Vimeo links to demos of the flow.</p>
-                <div id="fides-video-rows" class="fides-media-rows" aria-live="polite"></div>
+            </section>
+            <div class="fides-use-case-optional-sections">
+              ${formSection("media", "Media", "Cover images and demo videos", mediaSectionHtml)}
+              ${formSection("technical", "Technical details", "Interaction mode, formats, protocols and profiles", technicalSectionHtml)}
+              ${formSection("links", "Linked catalog items", "Wallets, issuers, credentials and relying parties", linksSectionHtml)}
+            </div>
+            <div id="fides-use-case-submit-block" class="fides-use-case-submit-block fides-cxf-submit"${mode === "update" ? " hidden" : ""}>
+              ${contactHtml}
+              <div class="fides-consent">
+                <label><input type="checkbox" name="consentPublish" required /> I confirm this information may be published *</label>
+              </div>
+              <div class="fides-form-actions fides-cxf-actions">
+                ${
+                  mode === "update" && !enteredFromRecord
+                    ? `<button type="button" class="fides-cxf-cancel" data-cxf-cancel>Cancel</button>`
+                    : backHref
+                      ? `<a class="fides-cxf-cancel" href="${escapeHtml(backHref)}">Cancel</a>`
+                      : ""
+                }
+                <button type="submit">${mode === "update" ? "Submit update proposal" : "Submit use case"}</button>
               </div>
             </div>
-            <p id="fides-image-upload-status" class="fides-lookup-hint" hidden></p>
+            <p id="fides-form-message" class="fides-form-message" aria-live="polite"></p>
           </div>
-        </section>
-
-        <details class="fides-form-section fides-form-accordion">
-          <summary class="fides-form-accordion-summary">
-            <span class="fides-form-accordion-heading">
-              <span class="fides-form-section-title">Technical details</span>
-              <span class="fides-form-accordion-badge">Optional</span>
-            </span>
-            <span class="fides-form-accordion-chevron" aria-hidden="true"></span>
-          </summary>
-          <div class="fides-form-accordion-panel">
-            <p class="fides-form-section-intro">Select the protocols, formats, and profiles that apply to this use case.</p>
-            <div class="fides-form-section-body">
-              ${technicalFieldsHtml}
-            </div>
-          </div>
-        </details>
-
-        <details class="fides-form-section fides-form-accordion">
-          <summary class="fides-form-accordion-summary">
-            <span class="fides-form-accordion-heading">
-              <span class="fides-form-section-title">Linked catalog items</span>
-              <span class="fides-form-accordion-badge">Optional</span>
-            </span>
-            <span class="fides-form-accordion-chevron" aria-hidden="true"></span>
-          </summary>
-          <div class="fides-form-accordion-panel">
-            <p class="fides-form-section-intro">Link wallets, issuers, credentials, and relying parties used in this use case. Search FIDES catalogs or add names manually when an item is not listed yet.</p>
-            <div id="fides-link-fields" class="fides-form-section-body"></div>
-          </div>
-        </details>
         </div>
-        ${mode === "update" ? "</section>" : ""}
-
-        <div id="fides-use-case-submit-block" class="fides-use-case-submit-block"${mode === "update" ? ' hidden aria-hidden="true"' : ""}>
-        <div class="fides-consent">
-          <label><input type="checkbox" name="consentPublish" required /> I confirm this information may be published *</label>
-        </div>
-
-        <div class="fides-form-actions">
-          <button type="submit">${mode === "update" ? "Submit update proposal" : "Submit use case"}</button>
-        </div>
-        </div>
-        <p id="fides-form-message" class="fides-form-message" aria-live="polite"></p>
       </form>
-    </section>
+    </div>
   `;
 
   const form = root.querySelector("#fides-use-case-form");
@@ -346,6 +396,8 @@
   const updateNameEl = root.querySelector("#fides-use-case-update-name");
   const updateIdEl = root.querySelector("#fides-use-case-update-id");
   const changeUseCaseBtn = root.querySelector("#fides-use-case-change");
+  const listingLink = root.querySelector("#fides-cxf-listing-link");
+  const optionalSections = root.querySelector(".fides-use-case-optional-sections");
   const imageRowsEl = root.querySelector("#fides-image-rows");
   const videoRowsEl = root.querySelector("#fides-video-rows");
   const imageUploadStatusEl = root.querySelector("#fides-image-upload-status");
@@ -420,6 +472,81 @@
   function setMessage(text, type) {
     messageEl.textContent = text || "";
     messageEl.className = `fides-form-message ${type ? `is-${type}` : ""}`.trim();
+    if (type === "error" && text) {
+      messageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  /* ------------------------------------------------------------ validation UX
+   * Same behaviour as the wallet connector form: the first invalid control is highlighted, its section is
+   * opened and the control gets focus. */
+
+  function fieldLabelForControl(el) {
+    if (!(el instanceof HTMLElement)) return "";
+    const row = el.closest(".fides-form-row, .fides-linked-field, .fides-consent");
+    if (!row) return "";
+    const label = row.querySelector(":scope > label, :scope > .fides-form-label");
+    return label ? String(label.textContent || "").replace(/\*/g, "").trim() : "";
+  }
+
+  function openValidationAncestors(el) {
+    let node = el instanceof HTMLElement ? el : null;
+    while (node) {
+      if (node instanceof HTMLDetailsElement && !node.open) node.open = true;
+      node = node.parentElement;
+    }
+  }
+
+  function clearValidationHighlights() {
+    form
+      .querySelectorAll(".fides-form-row--invalid, .fides-form-choices--invalid, .fides-linked-field--invalid, .fides-consent--invalid")
+      .forEach((row) => {
+        row.classList.remove("fides-form-row--invalid", "fides-form-choices--invalid", "fides-linked-field--invalid", "fides-consent--invalid");
+      });
+    form.querySelectorAll(".fides-form-field-invalid").forEach((el) => {
+      el.classList.remove("fides-form-field-invalid");
+      el.removeAttribute("aria-invalid");
+    });
+  }
+
+  function highlightInvalidControl(el, message) {
+    clearValidationHighlights();
+    if (!(el instanceof HTMLElement)) {
+      if (message) setMessage(message, "error");
+      return;
+    }
+    openValidationAncestors(el);
+    const row = el.closest(".fides-form-row, .fides-linked-field, .fides-consent");
+    const choices = el.closest(".fides-form-choices");
+    if (choices) {
+      choices.classList.add("fides-form-choices--invalid");
+      const choicesRow = choices.closest(".fides-form-row, .fides-linked-field");
+      if (choicesRow) {
+        choicesRow.classList.add(choicesRow.classList.contains("fides-linked-field") ? "fides-linked-field--invalid" : "fides-form-row--invalid");
+      }
+    } else if (row) {
+      if (row.classList.contains("fides-consent")) row.classList.add("fides-consent--invalid");
+      else if (row.classList.contains("fides-linked-field")) row.classList.add("fides-linked-field--invalid");
+      else row.classList.add("fides-form-row--invalid");
+    }
+    if (el.matches("input, select, textarea")) {
+      el.classList.add("fides-form-field-invalid");
+      el.setAttribute("aria-invalid", "true");
+      if (typeof el.focus === "function") el.focus({ preventScroll: true });
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const label = fieldLabelForControl(el);
+    setMessage(message || (label ? `Please complete: ${label}` : "Please complete all required fields."), "error");
+  }
+
+  function firstInvalidControl() {
+    const controls = form.querySelectorAll("input, select, textarea");
+    for (const el of controls) {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) continue;
+      if (el.disabled || el.type === "hidden" || el.type === "file") continue;
+      if (!el.checkValidity()) return el;
+    }
+    return null;
   }
 
   function updateSummaryCounter() {
@@ -456,21 +583,26 @@
     if (!hasSelection) {
       if (updateNameEl) updateNameEl.textContent = "";
       if (updateIdEl) updateIdEl.textContent = "";
+      if (listingLink) listingLink.hidden = true;
       return;
     }
     if (updateNameEl) updateNameEl.textContent = selectedUseCaseLabel || selectedUseCaseId;
     if (updateIdEl) updateIdEl.textContent = selectedUseCaseId;
+    if (listingLink) {
+      const href = recordUrl(selectedUseCaseId);
+      listingLink.hidden = !href;
+      if (href) listingLink.href = href;
+    }
   }
 
   function revealFields(show) {
     if (fieldsWrap) {
       fieldsWrap.hidden = !show;
-      if (show) {
-        fieldsWrap.removeAttribute("aria-hidden");
-      } else {
-        fieldsWrap.setAttribute("aria-hidden", "true");
-      }
+      if (show) fieldsWrap.removeAttribute("aria-hidden");
+      else fieldsWrap.setAttribute("aria-hidden", "true");
     }
+    if (optionalSections) optionalSections.hidden = !show;
+    root.classList.toggle("fides-cxf--revealed", Boolean(show));
   }
 
   function setMediaFromPayload(payload) {
@@ -674,8 +806,8 @@
             : `<button type="button" class="fides-secondary-btn fides-media-action-btn" data-remove-image="${index}" aria-label="Remove image">Remove</button>`;
           return `
           <div class="fides-media-row" data-image-index="${index}">
-            <div class="fides-media-inputs">
-              <input type="url" data-image-url="${index}" value="${escapeHtml(entry.url || "")}" placeholder="https://…" />
+            <div class="fides-media-inputs fides-media-inputs--image">
+              <input type="url" class="fides-media-url-input" data-image-url="${index}" aria-label="Image URL ${index + 1}" value="${escapeHtml(entry.url || "")}" placeholder="https://…" inputmode="url" autocomplete="url" />
               <label class="fides-secondary-btn fides-media-action-btn fides-upload-btn">
                 Upload
                 <input type="file" data-image-file="${index}" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
@@ -705,8 +837,8 @@
             : `<button type="button" class="fides-secondary-btn fides-media-action-btn" data-remove-video="${index}" aria-label="Remove video">Remove</button>`;
           return `
           <div class="fides-media-row" data-video-index="${index}">
-            <div class="fides-media-inputs">
-              <input type="url" data-video-url="${index}" value="${escapeHtml(entry.url || "")}" placeholder="https://…" />
+            <div class="fides-media-inputs fides-media-inputs--video">
+              <input type="url" class="fides-media-url-input" data-video-url="${index}" aria-label="Video URL ${index + 1}" value="${escapeHtml(entry.url || "")}" placeholder="https://youtube.com/…" inputmode="url" autocomplete="url" />
               ${rowAction}
             </div>
           </div>`;
@@ -1119,10 +1251,109 @@
     }
   }
 
+  revealFields(mode === "create");
+
+  /* ------------------------------------------------------ section navigation */
+
+  const navLinks = Array.from(root.querySelectorAll("[data-cxf-nav]"));
+  let navLockUntil = 0;
+  function setCurrentSection(key) {
+    navLinks.forEach((link) => {
+      if (link.getAttribute("data-cxf-nav") === key) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const key = link.getAttribute("data-cxf-nav");
+      const section = root.querySelector(`#fides-cxf-section-${key}`);
+      if (!section) return;
+      event.preventDefault();
+      if (section instanceof HTMLDetailsElement) section.open = true;
+      navLockUntil = Date.now() + 1200;
+      setCurrentSection(key);
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      const focusTarget = section.querySelector(":scope > summary") || section.querySelector(".fides-cxf-overview__title");
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < navLockUntil) return;
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setCurrentSection(visible[0].target.getAttribute("data-cxf-section"));
+      },
+      { rootMargin: "0px 0px -60% 0px" }
+    );
+    root.querySelectorAll("[data-cxf-section]").forEach((section) => observer.observe(section));
+  }
+  setCurrentSection("overview");
+
+  /* ------------------------------------------------------------ confirmation */
+
+  const doneEl = root.querySelector("#fides-cxf-done");
+  const introEl = root.querySelector(".fides-cxf-intro");
+  function showConfirmation(ref) {
+    if (!doneEl) return;
+    doneEl.querySelector("#fides-cxf-done-title").textContent = mode === "update" ? "Update received" : "Use case received";
+    doneEl.querySelector("#fides-cxf-done-text").textContent =
+      mode === "update"
+        ? `We have received your proposed changes${ref ? ` for ${ref}` : ""}. They will be reviewed before publication; the current listing stays visible until the update is published.`
+        : `We have received your new use case${ref ? ` (${ref})` : ""}. It will be reviewed before publication and appears in the catalog once published.`;
+    form.hidden = true;
+    if (introEl) introEl.hidden = true;
+    doneEl.hidden = false;
+    doneEl.focus();
+    window.scrollTo(0, 0);
+  }
+  const doneAgain = root.querySelector("#fides-cxf-done-again");
+  if (doneAgain) {
+    doneAgain.addEventListener("click", () => {
+      doneEl.hidden = true;
+      form.hidden = false;
+      if (introEl) introEl.hidden = false;
+    });
+  }
+
+  const cancelBtn = root.querySelector("[data-cxf-cancel]");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      resetUpdateSelection();
+    });
+  }
+
+  form.addEventListener(
+    "invalid",
+    (event) => {
+      event.preventDefault();
+      if (event.target instanceof HTMLElement) highlightInvalidControl(event.target);
+    },
+    true
+  );
+
+  form.addEventListener(
+    "input",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      target.classList.remove("fides-form-field-invalid");
+      const row = target.closest(".fides-form-row--invalid, .fides-form-choices--invalid, .fides-linked-field--invalid, .fides-consent--invalid");
+      if (row) row.classList.remove("fides-form-row--invalid", "fides-form-choices--invalid", "fides-linked-field--invalid", "fides-consent--invalid");
+      const choices = target.closest(".fides-form-choices--invalid");
+      if (choices) choices.classList.remove("fides-form-choices--invalid");
+    },
+    true
+  );
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    const invalidControl = firstInvalidControl();
+    if (invalidControl) {
+      highlightInvalidControl(invalidControl);
       return;
     }
     setMessage("", "");
@@ -1142,7 +1373,7 @@
 
     const sector = getValue("sector");
     if (!sector) {
-      setMessage("Select a sector.", "error");
+      highlightInvalidControl(getInput("sector"), "Select a sector.");
       return;
     }
     if (!contactEmail) {
@@ -1150,28 +1381,28 @@
       return;
     }
     if (mode === "update" && !selectedUseCaseId) {
-      setMessage("Select a published use case before submitting an update proposal.", "error");
+      highlightInvalidControl(searchInput || searchBlock, "Select a published use case before submitting an update proposal.");
       return;
     }
 
     const organizationName = getValue("organizationName");
     if (involvedOrganizationLabels().length === 0) {
-      setMessage("Add at least one involved organization before selecting who is submitting.", "error");
+      highlightInvalidControl(root.querySelector("#fides-org-link-field input[type=text]") || organizationsLinkRoot, "Add at least one involved organization before selecting who is submitting.");
       return;
     }
     if (!organizationName) {
-      setMessage("Select the organization submitting this use case.", "error");
+      highlightInvalidControl(submitterSelect, "Select the organization submitting this use case.");
       return;
     }
     const productionDeployment = getRadioValue("productionDeployment");
     if (!productionDeployment) {
-      setMessage("Select whether this use case is deployed in production.", "error");
+      highlightInvalidControl(getInput("productionDeployment"), "Select whether this use case is deployed in production.");
       return;
     }
     if (mode === "update") {
       const country = getValue("country");
       if (!country) {
-        setMessage("Select a country.", "error");
+        highlightInvalidControl(getInput("country"), "Select a country.");
         return;
       }
     }
@@ -1232,12 +1463,8 @@
         return;
       }
       const ref = json.id || (mode === "update" ? selectedUseCaseId : "") || "";
-      setMessage(
-        mode === "update"
-          ? `Update proposal received${ref ? ` for ${ref}` : ""}. It will be reviewed before publication.`
-          : `Submission received${ref ? ` (${ref})` : ""}. It will be reviewed before publication.`,
-        "success"
-      );
+      setMessage("", "");
+      showConfirmation(ref);
       if (mode === "update") {
         selectedUseCaseId = "";
         selectedUseCaseLabel = "";
@@ -1311,11 +1538,16 @@
     return null;
   }
 
+  let vocabOpener = null;
+
   function hideVocabularyPopup() {
     const overlay = document.querySelector(".fides-vocab-overlay");
     const popup = document.querySelector(".fides-vocab-popup");
     if (overlay) overlay.remove();
     if (popup) popup.remove();
+    const opener = vocabOpener;
+    vocabOpener = null;
+    if (opener && document.body.contains(opener)) opener.focus({ preventScroll: true });
   }
 
   function formChoiceLabelText(label) {
@@ -1328,94 +1560,95 @@
     return map && map[value] ? String(map[value]) : value;
   }
 
-  function resolveFormOptionVocabKey(fieldKey, slug) {
+  function resolveFormOptionVocabKey(fieldKey, value) {
     const groupMap = FORM_OPTION_TO_VOCAB[fieldKey];
-    if (groupMap && groupMap[slug]) {
-      return groupMap[slug];
+    if (groupMap && groupMap[value] !== undefined) {
+      return groupMap[value];
     }
-    return slug;
+    return value;
   }
+
+  const INFO_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7v4.2M8 4.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const CLOSE_ICON = '<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   function showFormVocabularyPopup(button, groupEl, fieldKey, vocabKey) {
     hideVocabularyPopup();
     if (!vocabulary) return;
     const groupTerm = vocabulary[vocabKey];
-    const labelEl = groupEl.querySelector(".fides-form-label-with-info label, label");
+    const labelEl = groupEl.querySelector(
+      ".fides-form-label-with-info label, :scope > label, :scope > .fides-form-label"
+    );
     const categoryName = labelEl ? labelEl.textContent.replace(/\s*\*$/, "").trim() : "";
     let html = "";
-    if (categoryName) {
-      html += '<p class="fides-vocab-popup-title"><strong>' + escapeHtml(categoryName) + "</strong></p>";
-    }
     if (groupTerm && groupTerm.description) {
-      html += '<p class="fides-vocab-popup-intro">' + escapeHtml(groupTerm.description) + "</p>";
+      html += '<h3 class="fides-vocab-popup__label">Description</h3><p>' + escapeHtml(groupTerm.description) + "</p>";
     }
+    const listItems = [];
     const choicesEl = groupEl.querySelector(".fides-form-choices");
     if (choicesEl) {
-      const labels = choicesEl.querySelectorAll("label.fides-form-choice");
-      if (labels.length > 0) {
-        const listItems = [];
-        labels.forEach((label) => {
-          const input = label.querySelector("input");
-          const value = input ? String(input.value || "").trim() : "";
-          let labelText = formChoiceLabelText(label);
-          if (!labelText || labelText === value) {
-            labelText = taxonomyOptionLabel(fieldKey, value);
-          }
-          const optionVocabKey = resolveFormOptionVocabKey(fieldKey, value);
-          const term = optionVocabKey ? vocabulary[optionVocabKey] : null;
-          const desc = term && term.description ? escapeHtml(term.description) : "";
-          if (desc) {
-            listItems.push({ labelText, desc });
-          }
-        });
-        if (listItems.length > 0) {
-          html += '<ul class="fides-vocab-popup-list">';
-          listItems.forEach((item) => {
-            html += "<li><strong>" + escapeHtml(item.labelText) + "</strong>: " + item.desc + "</li>";
-          });
-          html += "</ul>";
+      choicesEl.querySelectorAll("label.fides-form-choice").forEach((label) => {
+        const input = label.querySelector("input");
+        const value = input ? String(input.value || "").trim() : "";
+        let labelText = formChoiceLabelText(label);
+        if (!labelText || labelText === value) {
+          labelText = taxonomyOptionLabel(fieldKey, value);
         }
-      }
+        const optionVocabKey = resolveFormOptionVocabKey(fieldKey, value);
+        const term = optionVocabKey ? vocabulary[optionVocabKey] : null;
+        const desc = term && term.description ? escapeHtml(term.description) : "";
+        if (desc) listItems.push({ labelText, desc });
+      });
+    }
+    const selectEl = groupEl.querySelector("select");
+    if (selectEl && listItems.length === 0) {
+      selectEl.querySelectorAll("option").forEach((option) => {
+        const value = String(option.value || "").trim();
+        if (!value) return;
+        const labelText = option.textContent.trim() || taxonomyOptionLabel(fieldKey, value);
+        const optionVocabKey = resolveFormOptionVocabKey(fieldKey, value);
+        const term = optionVocabKey ? vocabulary[optionVocabKey] : null;
+        const desc = term && term.description ? escapeHtml(term.description) : "";
+        if (desc) listItems.push({ labelText, desc });
+      });
+    }
+    if (listItems.length > 0) {
+      html += '<h3 class="fides-vocab-popup__label">Options</h3>';
+      listItems.forEach((item) => {
+        html += "<p><strong>" + escapeHtml(item.labelText) + ".</strong> " + item.desc + "</p>";
+      });
     }
     if (!html) html = "<p>No description available.</p>";
 
+    const titleId = "fides-vocab-popup-title";
     const popup = document.createElement("div");
     popup.className = "fides-vocab-popup";
     popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", "Field explanation");
-    popup.innerHTML = html;
+    popup.setAttribute("aria-modal", "true");
+    popup.setAttribute("aria-labelledby", titleId);
+    popup.innerHTML =
+      '<div class="fides-vocab-popup__head">' +
+      '<h2 class="fides-vocab-popup__title" id="' + titleId + '">' + escapeHtml(categoryName || "Definition") + "</h2>" +
+      '<button type="button" class="fides-vocab-popup__close" data-fides-vocab-close aria-label="Close definition">' + CLOSE_ICON + "</button>" +
+      '</div><div class="fides-vocab-popup__body">' + html + "</div>";
     const overlay = document.createElement("div");
     overlay.className = "fides-vocab-overlay";
     document.body.appendChild(overlay);
     document.body.appendChild(popup);
-
-    const margin = 20;
-    const rect = button.getBoundingClientRect();
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const pw = popup.offsetWidth;
-    const ph = popup.offsetHeight;
-    const left = Math.max(margin, Math.min(rect.right + 40, w - pw - margin));
-    const top = Math.max(margin, Math.min((h - ph) / 2, h - ph - margin));
-    popup.style.left = left + "px";
-    popup.style.top = top + "px";
-
-    setTimeout(() => {
-      overlay.classList.add("visible");
-      popup.classList.add("visible");
-    }, 10);
+    vocabOpener = button;
 
     const close = (e) => {
-      if (e && e.target.closest && e.target.closest(".fides-vocab-popup")) return;
+      if (e && e.type === "click" && e.target.closest && e.target.closest(".fides-vocab-popup") && !e.target.closest("[data-fides-vocab-close]")) return;
       hideVocabularyPopup();
       document.removeEventListener("click", close, true);
       document.removeEventListener("keydown", onKeydown);
     };
     function onKeydown(e) {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") close(e);
     }
     document.addEventListener("keydown", onKeydown);
     setTimeout(() => document.addEventListener("click", close, true), 0);
+    const closeBtn = popup.querySelector("[data-fides-vocab-close]");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function initFormVocabularyInfo(containerEl) {
@@ -1426,16 +1659,18 @@
       const fieldKey = groupEl.getAttribute("data-multi-field") || "";
       const vocabKey = FORM_FIELD_TO_VOCAB[fieldKey] || fieldKey;
       if (!vocabulary[vocabKey]) return;
-      const labelEl = groupEl.querySelector(":scope > label");
+      const labelEl = groupEl.querySelector(":scope > .fides-form-label, :scope > label");
       if (!labelEl) return;
 
       const infoBtn = document.createElement("button");
       infoBtn.type = "button";
       infoBtn.className = "fides-vocab-info";
       infoBtn.dataset.group = vocabKey;
-      infoBtn.setAttribute("aria-label", "Show help for this field");
-      infoBtn.setAttribute("title", "Show help");
-      infoBtn.textContent = "i";
+      infoBtn.setAttribute("aria-haspopup", "dialog");
+      const fieldName = (labelEl.textContent || "this field").replace(/\s*\*$/, "").trim();
+      const spoken = fieldName.length > 1 && fieldName[1] === fieldName[1].toUpperCase() ? fieldName : fieldName.charAt(0).toLowerCase() + fieldName.slice(1);
+      infoBtn.setAttribute("aria-label", "Definition of " + spoken);
+      infoBtn.innerHTML = INFO_ICON;
       infoBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();

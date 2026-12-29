@@ -2,7 +2,7 @@
 Contributors: fideslabs
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 0.21.13
+Stable tag: 0.21.24
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -17,6 +17,59 @@ theme links into the filtered Use Case Explorer; and a compact explanation of
 how use cases connect the other FIDES catalogs.
 
 == Changelog ==
+
+= 0.21.24 =
+* Logged-out Add and Update forms show a compact sign-in card with a visible heading and button.
+
+= 0.21.23 =
+* Below 1024px the overview hides Add a use case and Update a use case and shows a short note to use a desktop or laptop. Contribute buttons stay on one row when they fit and otherwise stack at the same width.
+
+= 0.21.22 =
+* The overview hides its generated Add or update card when the page has [fides_catalog_contribute catalog="use-cases"].
+
+= 0.21.21 =
+* The overview introduction links digital wallets and verifiable credentials to the current Learn pages.
+
+= 0.21.20 =
+* Add and update forms: the breadcrumb is one horizontal line again on themes that number lists.
+
+= 0.21.19 =
+* Add and Update forms: the form title is the only visible H1, the main sections (Overview, Find a use case, Media, Technical details, Linked catalog items) are H2. The look is unchanged.
+
+= 0.21.18 =
+* Filter groups on the overview have the same side inset and divider lines as the other catalogs. Checkboxes and counts no longer sit against the panel edges on desktop.
+
+= 0.21.17 =
+* Use case overview, record and forms use the same 1440px frame and gutters as the wallet and organization views. The theme content width no longer keeps those pages narrower.
+
+= 0.21.16 =
+* Ordinary staging keeps the current introduction and contribution notes on the use case overview. Catalog links stay on this site. Wallet cards open `/wallet/{id}/`. The empty record page and an unknown use case have no canonical to the template page and are not indexed. Add and Update use one H1.
+
+= 0.21.15 =
+* Organization cards on the use case detail page no longer show a like count (organizations cannot be liked).
+
+= 0.21.14 =
+* Interop profile names on the use case detail page link to Interop Profiles when that plugin is active.
+
+= Unreleased (design pilot) =
+* Design pilot ecosystem: catalog records come first, then items without a catalog reference. Linked organization and wallet cards show the like count when that catalog plugin can provide it. Items without a link keep a plain card, without hover fill.
+* Design pilot: long filter labels wrap onto a second line, with one height per row, only on Issuers, Relying Parties and Credential types. Wallet and organization bars stay on one line. A Dutch filter chip copies the words TranslatePress already shows on the filter control, so a new chip does not go blank and a translatable label is not locked in English. The hidden remove text stays translatable.
+* Design pilot: the use-case phone dialog button reads Apply filters, without a result count; the count stays on the results line. Cancel and Escape still drop unapplied choices.
+* Explore by theme and sector, round 6: each use case card has its own "Related credentials, organizations and wallets" disclosure (only that use case's links). The shared Credential types / Organisations / Wallets sections are gone. Under the use cases, "Explore the catalogs" shows at most four compact rows per catalog (credential types, organisations, issuers, relying parties) with "View all" and the count only when it matches the destination (not for organisations). "How are these selected?" explains a direct or derived link per category. On Business & Mandates, credential types about organisational identity or representation (theme `organizational_identity`, subject and category) come first; sector-specific types still come before generic ones. "On this page" lists only Use cases and Explore the catalogs. Tests: `ONLY_ROUND6=1`.
+* Explore by theme and sector, round 5: "View all issuers" and "View all relying parties" now open the short `?sector=` / `?theme=` filter of the issuer and relying party overviews (one parameter instead of up to 36 `credential[]` pills); relying parties on a sector page link too (their own sectors). The block and the filter use the same selection functions, so the number on the link is what the overview shows. Organisations still have no number on the link (the browser loads a newer snapshot than the server). Falls back to the old `credential[]` link when an older issuer / relying party plugin is active.
+* Explore by theme and sector, round 4: new block "More from the catalog" under the use cases (max 4 compact records per catalog: credential types, organisations, issuers, relying parties; classified directly or derived, with "View all" only when the destination catalog has a working filter; deduplicated by identifier). New class `Fides_Use_Case_Explore_Catalog`. Tiles unchanged (1.13.58). Tests: `ONLY_ROUND4=1`.
+* Explore by theme and sector, round 3 (needs tiles ≥ 1.13.58): a section link no longer sends the reader back to the heading (the browser also fires `popstate` for anchor clicks and the script re-swapped the region and focused the heading; it now only swaps when the chosen theme/sector changes, and keeps the anchored section on Back/Forward); a page opened with `#fides-explore-choices` shows the phone picker and `aria-expanded` matches it, so it can be closed again (the `:target` rule applies without JavaScript only); the screen reader status after choosing is a translatable string (`%s selected` / `No selection`, Dutch rows in `learn/nl-translations-explore.php`); Business & Mandates now leads with Business Wallet-Based KYB, From Document Trust to Digital Trust, Hypersign KYB and Mandator (`data/explore-featured-use-cases.json`; reasons and an open status question about the Mandator record in `scripts/design-pilot/explore/business-mandates-featured-review-2026-11-15.md`).
+* Explore by theme and sector, UX round 2 (needs tiles ≥ 1.13.57): the H1 is the chosen name ("Education", "Business & Mandates"), "Explore by sector/theme" without a choice; below 1100px the choice list folds after a choice behind a "Change sector/theme" action (plain `#anchor` link, works without JavaScript). Editorial order of the first four use cases from `data/explore-featured-use-cases.json` (filter `fides_explore_choice_featured`; Education leads with diploma/academic credential verification, Business & Mandates with Hypersign KYB and Mandator); catalog cards keep the shared status badge style. Relation lists are shorter: plain headings, one sentence that they belong to the shown use cases, "Related use case" / "N related use cases" opens the names and links, no "Listing only" label and no duplicate explanation. The "On this page" bar is the shared section bar (sticky, current section marked, anchors keep clear of it, folded on phones).
+* Explore by theme and sector repair round: use cases render as the shared catalog row card with image and an honest status badge (In production / Not in production); organisations, wallets and credential types appear once per overview with a catalog logo (initials fallback), role chips only from the use-case links, a native details list of the examples they come from, and a "Listing only" badge instead of a link when the pilot has no record page. Headings and counts say exactly what is shown. On Dutch pages catalog text is marked `lang="en"` with one Dutch note. The introduction takes the full width without a featured image.
+* `[fides_explore_choice kind="theme|sector" overview_url="…" detail_url="…"]`: Explore by theme and Explore by sector (Paper page 03, "Explore · Themes" / "Explore · Sectors"). The choices (six theme bundles, fourteen assignable sectors; "Other" is never offered) are real links `?theme=<bundle>` / `?sector=<sector>`; the chosen overview is rendered on the same page on the server (introduction and image from one editorial WordPress page per choice, up to four use cases from the catalog, and the credential types, organisations and wallets that those use cases link explicitly, each with the example it comes from). The script (`assets/explore-choice.js`) only swaps the region, keeps pushState/popstate and focus. An unknown slug falls back to the state without a choice with a notice; a choice without published use cases shows "No examples yet" and a link to all use cases. `Fides_Use_Case_Detail_Page::relation_groups()`, `Fides_Use_Case_Design::theme_bundle_codes()` and `::sector_codes()` are now public. Needs tiles ≥ 1.13.56 for the Explore menu entries.
+* Pilot overview and detail: root-relative `detail_url` and `listing_url` shortcode values go through `home_url()` (new `Fides_Use_Case_Design::local_url()`), so on the Dutch TranslatePress site result cards, the script-rendered results after search, filters and paging, and the back link stay on `/nl/`. `?usecase=` deep links are unchanged.
+* Pilot overview: the enclosed intro text now resolves nested shortcodes, so the two explanation words can use `[fides_editorial_inline]` (tiles ≥ 1.13.52) and follow the editorial links with a fallback to the old address.
+* `[fides_use_case_spotlight id="…"]`: homepage block "One use case. A connected ecosystem." (Paper 25.12). One published use case straight from its catalog record: title, short preview of the description (first line, max 200 characters, "…" when the description continues, with "Read the use case"), image shown whole, catalog status and "Demo use case" label. No editorial intro. Under the text sits one compact link per explicitly linked relation type (Organizations 7 →, Business wallets 4 →, Personal wallets, Credential types, Issuers, Relying parties), each to its section on the use case page with the count that page lists; empty types are left out. Row on desktop that may wrap, stacked on mobile. Mobile order: title, preview and "Read the use case" (white button) first, then the diagram; relation links sit under the label "Connected to this use case". Compact layout: diagram next to the text from 900px, small preview below.
+* Homepage theme index: the counts and the total count up once, over about 3 s with a gradual slow-down, when the block comes into view, using the existing Discovery counter. Reduced motion and no JavaScript show the real values at once; final values stay available to screen readers and the figures keep their width while counting. Discovery CSS/JS now use the file modification time as version.
+* Homepage index (Paper 25.15): `layout="index"` shows the themes in two columns of three rows with a line icon, name, count and arrow (no sequence numbers); the catalog links are replaced by "Browse all use cases".
+* `[fides_use_case_discovery layout="index"]`: homepage index "Digital trust in practice" (Paper 25.12) from the existing theme bundles and published use cases. Each row links to the overview with its `?theme=` filter and shows the same count as the overview result; the total is shown separately (a use case can sit in several themes). The overview URL comes from the site shell or `catalog_url`; catalog links appear only when they resolve; without catalog data the block shows a short notice and a link to the overview. Filter `fides_use_case_discovery_items` (tests) and `fides_use_case_discovery_catalog_links`.
+* Pilot Filters dialog: an open dialog keeps its dialog layout above 600px, so resizing never cancels draft choices (Apply or Cancel only); focus after closing goes to the visible Filters button or More filters. Removable filter pills are at least 44px at every width and pointer type.
+* Shared More filters pattern (Paper 20.45) in `usecase-design.css`, used by the use-case, credential, wallet and organization pilot overviews: white panel with a 2px brand top line, 20/26 title and 44px close, lists side by side at 300px, checkbox groups on their own line, and a full-width Technical filters disclosure row (at least 56px, field summary, chevron at the end) with its lists below. Mobile shows the same groups stacked in the Filters dialog. No filters were added or removed.
 
 = 0.21.13 =
 * Sync shared catalog UI (tiles 1.13.76): outbound links in the modal now carry utm_source=fides.community, utm_medium=referral and utm_campaign=<type>_catalog so receiving sites can see FIDES as the source. Links that already have a utm_source, links to fides.community and mailto links are left alone. Set window.fidesCatalogOutboundUtm = false to switch it off.

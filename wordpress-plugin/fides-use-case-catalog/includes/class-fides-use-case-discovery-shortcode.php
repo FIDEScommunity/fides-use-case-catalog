@@ -279,6 +279,101 @@ final class Fides_Use_Case_Discovery_Shortcode {
     }
 
     /**
+     * Use case overview URL. An explicit attribute wins; otherwise the site
+     * shell decides (so the pilot and staging each point at their own page),
+     * with the plugin default as last resort. Never a fixed host.
+     */
+    public static function overview_url(string $explicit): string {
+        $explicit = trim($explicit);
+        if ($explicit !== '') {
+            return preg_match('#^https?://#i', $explicit) ? $explicit : home_url($explicit);
+        }
+        if (class_exists('Fides_DS_Site_Shell')) {
+            $mapped = Fides_DS_Site_Shell::url('/ecosystem-explorer/use-cases/');
+            if ($mapped !== '') {
+                return $mapped;
+            }
+        }
+        return home_url((string) apply_filters('fides_use_case_catalog_path', '/ecosystem-explorer/use-cases/'));
+    }
+
+    /**
+     * Line icons for the homepage index (Paper 25.15), keyed by the bundle icon.
+     */
+    private static function index_icon(string $key): string {
+        $paths = array(
+            'identity'       => '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c1-3 5-3 6 0m3-5h4m-4 4h4"/>',
+            'qualifications' => '<path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5m4-2v7"/>',
+            'business'       => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3m-13 6h18m-11 0v2h4v-2"/>',
+            'products'       => '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9m-4-16 8 4.5"/>',
+            'payments'       => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+            'government'     => '<path d="m3 9 9-5 9 5zM3 20h18M6 11v6m6-6v6m6-6v6"/>',
+        );
+        $d = $paths[ $key ] ?? $paths['identity'];
+        return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg>';
+    }
+
+    /**
+     * Homepage index (Paper 25.12 "Digital trust in practice"): one row per
+     * theme bundle with its live count, the total shown separately. A use case
+     * can sit in several themes, so the rows do not add up to the total.
+     */
+    private static function render_index(string $catalog_url_attr): string {
+        wp_enqueue_style('fides-use-case-discovery');
+        wp_enqueue_script('fides-use-case-discovery');
+        if (class_exists('FIDES_Community_Tools_Tiles')) {
+            FIDES_Community_Tools_Tiles::register_design_system_assets();
+            wp_enqueue_style('fides-design-system');
+        }
+
+        $items     = (array) apply_filters('fides_use_case_discovery_items', self::published_items());
+        $config    = self::theme_config();
+        $overview  = self::overview_url($catalog_url_attr);
+        $total     = count($items);
+        $available = $total > 0 && $config['bundles'] !== array();
+
+        $html  = '<section class="fides-ds fides-uc-index" data-count-duration="3000" aria-labelledby="fides-uc-index-title"><div class="fides-uc-index__inner">';
+        $html .= '<h2 class="fides-uc-index__title" id="fides-uc-index-title">' . esc_html__('Digital trust in practice', 'fides-use-case-catalog') . '</h2>';
+        $html .= '<div class="fides-uc-index__sub"><p class="fides-uc-index__lead">' . esc_html__('As AI makes it easier to create and share information, it matters more that we can verify where it comes from.', 'fides-use-case-catalog') . '</p>';
+        if ($available) {
+            // Real values are in the markup (no JavaScript, reduced motion). The animated figure is hidden from
+            // assistive technology and the final value stays available next to it.
+            $html .= '<p class="fides-uc-index__total"><span class="fides-ct-count fides-uc-index__figure" style="--digits:' . strlen((string) $total) . '" aria-hidden="true" data-count="' . esc_attr((string) $total) . '" data-fides-uc-index-total="' . esc_attr((string) $total) . '">' . esc_html(number_format_i18n($total)) . '</span>'
+                . '<span class="fides-ds-visually-hidden">' . esc_html(number_format_i18n($total)) . '</span> '
+                . esc_html(_n('use case', 'use cases', $total, 'fides-use-case-catalog')) . '</p>';
+        }
+        $html .= '</div>';
+
+        if ($available) {
+            $html .= '<ul class="fides-uc-index__list">';
+            foreach ($config['bundles'] as $bundle) {
+                $count = self::bundle_count($items, $bundle['themeCodes'], $config['assignments']);
+                $url   = add_query_arg('theme', $bundle['code'], $overview);
+                $label = sprintf(
+                    /* translators: 1: theme title, 2: number of use cases */
+                    _n('%1$s, %2$s use case', '%1$s, %2$s use cases', $count, 'fides-use-case-catalog'),
+                    $bundle['title'],
+                    number_format_i18n($count)
+                );
+                $html .= '<li class="fides-uc-index__row"><a class="fides-uc-index__link" href="' . esc_url($url) . '" data-theme="' . esc_attr($bundle['code']) . '" aria-label="' . esc_attr($label) . '"'
+                    . ' data-matomo-category="Use Case Discovery" data-matomo-action="Open theme" data-matomo-name="' . esc_attr($bundle['title']) . '">'
+                    . '<span class="fides-uc-index__icon">' . self::index_icon((string) $bundle['icon']) . '</span>'
+                    . '<span class="fides-uc-index__text"><span class="fides-uc-index__name">' . esc_html($bundle['title']) . '</span> '
+                    . '<span class="fides-uc-index__count fides-ct-count" style="--digits:' . strlen((string) $count) . '" aria-hidden="true" data-count="' . esc_attr((string) $count) . '">' . esc_html(number_format_i18n($count)) . '</span></span>'
+                    . '<span class="fides-uc-index__arrow" aria-hidden="true">→</span>'
+                    . '</a></li>';
+            }
+            $html .= '</ul>';
+        } else {
+            $html .= '<p class="fides-uc-index__empty">' . esc_html__('The use case themes are not available right now.', 'fides-use-case-catalog') . '</p>';
+        }
+
+        $html .= '<a class="fides-uc-index__all" href="' . esc_url($overview) . '"><span>' . esc_html__('Browse all use cases', 'fides-use-case-catalog') . '</span> <span aria-hidden="true">→</span></a>';
+
+        return $html . '</div></section>';
+    }
+
+    /**
      * @param array<string, mixed> $atts
      */
     public static function render(array $atts = array()): string {
@@ -287,10 +382,15 @@ final class Fides_Use_Case_Discovery_Shortcode {
                 'catalog_url'      => '',
                 'surface'          => '0',
                 'show_connection'  => '1',
+                'layout'           => '',
             ),
             $atts,
             'fides_use_case_discovery'
         );
+
+        if (strtolower(trim((string) $atts['layout'])) === 'index') {
+            return self::render_index((string) $atts['catalog_url']);
+        }
 
         wp_enqueue_style('fides-use-case-discovery');
         wp_enqueue_script('fides-use-case-discovery');

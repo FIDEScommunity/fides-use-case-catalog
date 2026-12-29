@@ -44,6 +44,12 @@
     "AnonCreds": {
       "description": "Privacy-preserving format using zero-knowledge proofs for selective disclosure without correlatable identifiers."
     },
+    "VCDM 2.0": {
+      "description": "W3C Verifiable Credentials Data Model 2.0: the current W3C standard for credentials with a JSON-LD data model, secured by JOSE, COSE or Data Integrity proofs, with Bitstring Status List for revocation."
+    },
+    "VCDM 1.1": {
+      "description": "W3C Verifiable Credentials Data Model 1.1: the earlier W3C standard for credentials with a JSON-LD data model, secured by JWT or Linked Data proofs."
+    },
     "JSON-LD VC": {
       "description": "W3C VC format supporting rich semantic data with linked data capabilities."
     },
