@@ -1,0 +1,339 @@
+/* Homepage block "One use case. A connected ecosystem." (Paper 25.12). Blue band, white text. */
+
+.fides-ds.fides-uc-spot {
+  width: 100%;
+  background: var(--fides-ds-link, #0848a3);
+  color: #ffffff;
+}
+
+.fides-ds .fides-uc-spot__inner {
+  display: grid;
+  gap: var(--fides-ds-space-3, 12px);
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--fides-ds-space-5, 24px) var(--fides-ds-gutter, 20px);
+}
+
+.fides-ds .fides-uc-spot :is(h2, h3, p, li) {
+  color: inherit;
+}
+
+.fides-ds .fides-uc-spot__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-3, 12px) var(--fides-ds-space-5, 24px);
+}
+
+.fides-ds .fides-uc-spot__eyebrow {
+  margin: 0 0 var(--fides-ds-space-2, 8px);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fides-ds .fides-uc-spot__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-spot__inner {
+    gap: var(--fides-ds-space-5, 24px);
+    padding-block: var(--fides-ds-space-6, 32px);
+  }
+
+  .fides-ds .fides-uc-spot__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+
+/* ---------- The use case: diagram next to the text on desktop ---------- */
+
+.fides-ds .fides-uc-spot__case {
+  display: grid;
+  gap: var(--fides-ds-space-3, 12px) var(--fides-ds-space-6, 32px);
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-spot__text {
+  display: grid;
+  gap: var(--fides-ds-space-2, 8px);
+  justify-items: start;
+  align-content: start;
+  min-width: 0;
+}
+
+/* The whole diagram stays visible (contain); the box only reserves its ratio. */
+.fides-ds .fides-uc-spot__media {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 16 / 9;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.fides-ds .fides-uc-spot__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Desktop: a smaller diagram left, text and relation links stacked right, so the block stays calm and low. */
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-spot__case {
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--fides-ds-space-6, 32px);
+    row-gap: var(--fides-ds-space-3, 12px);
+  }
+
+  .fides-ds .fides-uc-spot__case--no-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fides-ds .fides-uc-spot__media {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    max-width: none;
+  }
+
+  .fides-ds .fides-uc-spot__text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .fides-ds .fides-uc-spot__case--no-media .fides-uc-spot__text,
+  .fides-ds .fides-uc-spot__case--no-media .fides-uc-spot__relations {
+    grid-column: 1;
+  }
+}
+
+.fides-ds .fides-uc-spot__kicker {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-uc-spot__case-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-spot__case-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
+.fides-ds .fides-uc-spot__preview {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Links: white, underlined, 44px target ---------- */
+
+.fides-ds .fides-uc-spot__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 26px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+
+.fides-ds .fides-uc-spot :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- Connected types: one compact link per relation type ---------- */
+
+.fides-ds .fides-uc-spot__relations {
+  min-width: 0;
+  padding-top: var(--fides-ds-space-2, 8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+@media (min-width: 900px) {
+  .fides-ds .fides-uc-spot__relations {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.fides-ds .fides-uc-spot__relation-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--fides-ds-space-3, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .fides-ds .fides-uc-spot__relation-list {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 var(--fides-ds-space-6, 32px);
+  }
+}
+
+.fides-ds .fides-uc-spot__relation-list li {
+  margin: 0;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-spot__relation {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  text-decoration: none;
+}
+
+.fides-ds .fides-uc-spot__count {
+  margin-left: var(--fides-ds-space-2, 8px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* ---------- Link states on the blue band ----------
+ * The active theme (Blocksy) and the design system recolour links and their
+ * children on hover. On this band text and arrows stay white in every state;
+ * arrow links gain an underline on hover and focus. */
+
+.fides-ds .fides-uc-spot a,
+.fides-ds .fides-uc-spot a:is(:visited, :hover, :active, :focus, :focus-visible),
+.fides-ds .fides-uc-spot a:is(:hover, :active, :focus, :focus-visible) * {
+  color: #ffffff;
+}
+
+.fides-ds .fides-uc-spot :is(.fides-uc-spot__link) {
+  text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.fides-ds .fides-uc-spot :is(.fides-uc-spot__link):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.fides-ds .fides-uc-spot__arrow {
+  display: inline-block;
+  margin-left: var(--fides-ds-space-2, 8px);
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+
+.fides-ds .fides-uc-spot .fides-uc-spot__link:is(:hover, :focus-visible) .fides-uc-spot__arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fides-ds .fides-uc-spot__arrow {
+    transition: none;
+  }
+
+  .fides-ds .fides-uc-spot .fides-uc-spot__link:is(:hover, :focus-visible) .fides-uc-spot__arrow {
+    transform: none;
+  }
+}
+
+/* Keyboard focus: thick white ring, offset so it stays visible on the blue band. */
+.fides-ds .fides-uc-spot a:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Relation links: white text, count and arrow in every state; only the name is underlined on hover and keyboard focus. */
+.fides-ds .fides-uc-spot .fides-uc-spot__relation {
+  text-decoration: none;
+}
+
+.fides-ds .fides-uc-spot .fides-uc-spot__relation .fides-uc-spot__name {
+  text-decoration: none;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.fides-ds .fides-uc-spot .fides-uc-spot__relation:is(:hover, :focus-visible) .fides-uc-spot__name {
+  text-decoration: underline;
+}
+
+.fides-ds .fides-uc-spot .fides-uc-spot__relation .fides-uc-spot__arrow {
+  transform: none;
+  transition: none;
+}
+
+/* ---------- Hierarchy: one clear main action, quieter relation links ---------- */
+
+/* Main action: filled white button with blue text. */
+.fides-ds .fides-uc-spot a.fides-uc-spot__link,
+.fides-ds .fides-uc-spot a.fides-uc-spot__link:is(:visited, :hover, :active, :focus, :focus-visible),
+.fides-ds .fides-uc-spot a.fides-uc-spot__link:is(:hover, :active, :focus, :focus-visible) * {
+  color: #0848a3;
+}
+
+.fides-ds .fides-uc-spot a.fides-uc-spot__link {
+  margin-top: var(--fides-ds-space-2, 8px);
+  padding: 10px 20px;
+  background: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.fides-ds .fides-uc-spot a.fides-uc-spot__link:is(:hover, :active, :focus-visible) {
+  background: #ffffff;
+}
+
+/* Secondary: the group of relation links is a small, light block under its own label. */
+.fides-ds .fides-uc-spot__relations-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fides-ds .fides-uc-spot .fides-uc-spot__relation {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.fides-ds .fides-uc-spot__relations {
+  display: grid;
+  gap: var(--fides-ds-space-1, 4px);
+}

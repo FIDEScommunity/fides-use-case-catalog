@@ -379,13 +379,21 @@ if (! class_exists('Fides_Use_Case_Catalog_SSR')) {
              * -------------------------------------------------------------- */
 
             protected function enrich_jsonld(array $jsonld, array $item): array {
-                if (! empty($item['summary']) && is_string($item['summary'])) {
+                // A use case is an article-style write-up: headline, author, dates, cover and keywords.
+                $jsonld['@type'] = 'Article';
+                if (! empty($item['title']) && is_string($item['title'])) {
+                    $jsonld['headline'] = mb_substr(trim(wp_strip_all_tags((string) $item['title'])), 0, 110);
+                }
+                if (! empty($item['summary']) && is_string($item['summary']) && class_exists('Fides_Use_Case_Text')) {
+                    $jsonld['description'] = Fides_Use_Case_Text::meta_description(wp_strip_all_tags((string) $item['summary']), 300);
+                } elseif (! empty($item['summary']) && is_string($item['summary'])) {
                     $jsonld['description'] = (string) $item['summary'];
                 }
 
                 $sector_label = $this->sector_label(isset($item['sector']) ? (string) $item['sector'] : '');
                 if ($sector_label !== '') {
                     $jsonld['about'] = $sector_label;
+                    $jsonld['articleSection'] = $sector_label;
                 }
 
                 $keywords = array_merge(

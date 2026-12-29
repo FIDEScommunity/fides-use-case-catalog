@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FIDES Use Case Catalog
  * Description: Submission form and catalog renderer for the FIDES Use Case Catalog.
- * Version: 0.21.13
+ * Version: 0.21.24
  * Author: FIDES Labs BV
  * License: Apache-2.0
  */
@@ -11,7 +11,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('FIDES_USE_CASE_CATALOG_VERSION', '0.21.13');
+define('FIDES_USE_CASE_CATALOG_VERSION', '0.21.24');
 /** Bump this when share rewrite rules change so existing sites flush once. */
 define('FIDES_USE_CASE_CATALOG_SHARE_REWRITE_VERSION', '0.20.30');
 /** Admin list page size for Tools → Use Case Submissions. */
@@ -30,9 +30,24 @@ require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/use-case-share-url.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/use-case-video.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/use-case-taxonomy.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/use-case-notifications.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-text.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-catalog-ssr.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-catalog-submission-diff.php';
 require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-discovery-shortcode.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-design.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-seo.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-overview.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-detail-page.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-featured.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-spotlight.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-explore-choice.php';
+require_once FIDES_USE_CASE_CATALOG_PATH . 'includes/class-fides-use-case-explore-catalog.php';
+Fides_Use_Case_Design::bootstrap();
+Fides_Use_Case_Detail_Page::bootstrap();
+Fides_Use_Case_Seo::bootstrap();
+Fides_Use_Case_Featured::bootstrap();
+Fides_Use_Case_Spotlight::bootstrap();
+Fides_Use_Case_Explore_Choice::bootstrap();
 
 // Boot the SSR/SEO renderer (no-op shim when the tiles base class is absent).
 Fides_Use_Case_Catalog_SSR::bootstrap();
@@ -178,7 +193,7 @@ function fides_use_case_catalog_form_login_url(): string {
         // submission form after signing in (same pattern as the catalog like
         // buttons), instead of being dropped on the homepage.
         return esc_url_raw(
-            add_query_arg('return_to', $current_url, (string) $oid4vp_options['loginUrl'])
+            add_query_arg('return_to', rawurlencode($current_url), (string) $oid4vp_options['loginUrl'])
         );
     }
     return wp_login_url($current_url);
@@ -212,7 +227,7 @@ function fides_use_case_catalog_register_with_core(): void {
             'pages'             => array(
                 'main' => apply_filters('fides_use_case_catalog_path', '/ecosystem-explorer/use-cases/'),
             ),
-            'jsonld_type'       => 'CreativeWork',
+            'jsonld_type'       => 'Article',
         )
     );
 }
@@ -259,7 +274,11 @@ function fides_use_case_catalog_listing_page_id(): int {
 }
 
 function fides_use_case_catalog_register_share_rewrites(): void {
-    $page_id = fides_use_case_catalog_listing_page_id();
+    // The design pilot record page, when one exists, serves /use-case/{id}/ like /organization/{id}/ does.
+    $page_id = class_exists('Fides_Use_Case_Design') ? Fides_Use_Case_Design::pilot_detail_page_id() : 0;
+    if ($page_id < 1) {
+        $page_id = fides_use_case_catalog_listing_page_id();
+    }
     if ($page_id < 1) {
         return;
     }
@@ -275,15 +294,17 @@ function fides_use_case_catalog_register_share_rewrites(): void {
 }
 
 function fides_use_case_catalog_maybe_flush_share_rewrites(): void {
-    if (get_option('fides_use_case_catalog_share_rewrite') === FIDES_USE_CASE_CATALOG_SHARE_REWRITE_VERSION) {
+    $pilot  = class_exists('Fides_Use_Case_Design') ? Fides_Use_Case_Design::pilot_detail_page_id() : 0;
+    $marker = FIDES_USE_CASE_CATALOG_SHARE_REWRITE_VERSION . ($pilot > 0 ? ':pilot' . $pilot : '');
+    if (get_option('fides_use_case_catalog_share_rewrite') === $marker) {
         return;
     }
-    if (fides_use_case_catalog_listing_page_id() < 1) {
+    if ($pilot < 1 && fides_use_case_catalog_listing_page_id() < 1) {
         return;
     }
     fides_use_case_catalog_register_share_rewrites();
     flush_rewrite_rules(false);
-    update_option('fides_use_case_catalog_share_rewrite', FIDES_USE_CASE_CATALOG_SHARE_REWRITE_VERSION);
+    update_option('fides_use_case_catalog_share_rewrite', $marker);
 }
 
 /**
@@ -303,11 +324,13 @@ function fides_use_case_catalog_redirect_query_share_urls(): void {
     }
     $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash((string) $_SERVER['REQUEST_URI']) : '';
     $path = wp_parse_url($request_uri, PHP_URL_PATH);
-    if (! fides_use_case_catalog_is_listing_request_path(is_string($path) ? $path : '')) {
+    $detail_page = class_exists('Fides_Use_Case_Design') ? Fides_Use_Case_Design::pilot_detail_page_id() : 0;
+    $on_detail   = $detail_page > 0 && is_page($detail_page);
+    if (! $on_detail && ! fides_use_case_catalog_is_listing_request_path(is_string($path) ? $path : '')) {
         return;
     }
     $share = fides_use_case_catalog_share_path();
-    if (is_string($path) && str_starts_with(trailingslashit($path), $share)) {
+    if (is_string($path) && ! $on_detail && str_starts_with(trailingslashit($path), $share)) {
         return;
     }
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -541,6 +564,15 @@ function fides_use_case_catalog_is_local_site(): bool {
  * Credential catalog aggregated.json for alias resolution of credential links.
  * On local sites prefer the sibling plugin so seed-merge aliases resolve before GitHub publish.
  */
+/**
+ * Award programs whose finalists are shown on use cases.
+ *
+ * @return list<string>
+ */
+function fides_use_case_catalog_award_program_keys(): array {
+    return array('gdt-2026', 'fides-community-2026');
+}
+
 function fides_use_case_catalog_resolve_credential_aggregated_url(): string {
     $github = 'https://raw.githubusercontent.com/FIDEScommunity/fides-credential-catalog/main/data/aggregated.json';
     $opt    = trim((string) get_option('fides_use_case_catalog_credential_aggregated_url', ''));
@@ -561,38 +593,22 @@ function fides_use_case_catalog_resolve_credential_aggregated_url(): string {
  * @return array<string, string>
  */
 function fides_use_case_catalog_catalog_urls(): array {
-    $use_local = fides_use_case_catalog_is_local_site();
-    $base = rtrim((string) get_site_url(), '/');
-
-    $personal_wallet_catalog_url = $use_local
-        ? $base . '/ecosystem-explorer/personal-wallets/'
-        : 'https://fides.community/ecosystem-explorer/personal-wallets/';
-    $business_wallet_catalog_url = $use_local
-        ? $base . '/ecosystem-explorer/organizational-wallets/'
-        : 'https://fides.community/ecosystem-explorer/organizational-wallets/';
+    // Catalog links stay on this site. Production home is https://fides.community, so those addresses stay the same.
+    $personal_wallet_catalog_url = home_url('/ecosystem-explorer/personal-wallets/');
+    $business_wallet_catalog_url = home_url('/ecosystem-explorer/organizational-wallets/');
 
     return array(
         'walletCatalogUrl' => $personal_wallet_catalog_url,
         'personalWalletCatalogUrl' => $personal_wallet_catalog_url,
         'businessWalletCatalogUrl' => $business_wallet_catalog_url,
-        'issuerCatalogUrl' => $use_local
-            ? $base . '/ecosystem-explorer/issuer-catalog/'
-            : 'https://fides.community/ecosystem-explorer/issuer-catalog/',
-        'credentialCatalogUrl' => $use_local
-            ? $base . '/ecosystem-explorer/credential-catalog/'
-            : 'https://fides.community/ecosystem-explorer/credential-catalog/',
-        'rpCatalogUrl' => $use_local
-            ? $base . '/ecosystem-explorer/relying-party-catalog/'
-            : 'https://fides.community/ecosystem-explorer/relying-party-catalog/',
-        'organizationCatalogUrl' => $use_local
-            ? $base . '/organizations/'
-            : 'https://fides.community/organizations/',
-        'organizationDetailUrl' => $use_local
-            ? $base . '/organization/'
-            : 'https://fides.community/organization/',
+        'issuerCatalogUrl' => home_url('/ecosystem-explorer/issuer-catalog/'),
+        'credentialCatalogUrl' => home_url('/ecosystem-explorer/credential-catalog/'),
+        'rpCatalogUrl' => home_url('/ecosystem-explorer/relying-party-catalog/'),
+        'organizationCatalogUrl' => home_url('/organizations/'),
+        'organizationDetailUrl' => home_url('/organization/'),
         'ecosystemExplorerUrl' => get_option(
             'fides_use_case_catalog_ecosystem_explorer_url',
-            'https://fides.community/topics/ecosystem-explorer/'
+            home_url('/topics/ecosystem-explorer/')
         ),
     );
 }
@@ -681,6 +697,7 @@ function fides_use_case_catalog_render_settings_page(): void {
                     </td>
                 </tr>
             </table>
+            <?php do_action('fides_use_case_catalog_settings_sections'); ?>
             <?php submit_button(); ?>
         </form>
     </div>
@@ -691,6 +708,11 @@ function fides_use_case_catalog_update_form_url(): string {
     $option = trim((string) get_option('fides_use_case_catalog_update_form_url', ''));
     if ($option !== '') {
         return esc_url_raw($option);
+    }
+    // Design pilot sites seed a page at /use-case-update/ (like /organizations-update/ and /wallet-connectors-update/).
+    $page = get_page_by_path('use-case-update');
+    if ($page instanceof WP_Post && $page->post_status === 'publish') {
+        return get_permalink($page);
     }
     return home_url(FIDES_USE_CASE_CATALOG_DEFAULT_UPDATE_FORM_PATH);
 }
@@ -2028,7 +2050,14 @@ function fides_use_case_catalog_enqueue_assets(): void {
         'fides-use-case-discovery',
         FIDES_USE_CASE_CATALOG_URL . 'assets/usecase-discovery.css',
         array(),
-        FIDES_USE_CASE_CATALOG_VERSION
+        file_exists($plugin_dir . 'assets/usecase-discovery.css') ? filemtime($plugin_dir . 'assets/usecase-discovery.css') : FIDES_USE_CASE_CATALOG_VERSION
+    );
+
+    wp_register_style(
+        'fides-use-case-form',
+        FIDES_USE_CASE_CATALOG_URL . 'assets/usecase-form.css',
+        array(),
+        file_exists($plugin_dir . 'assets/usecase-form.css') ? filemtime($plugin_dir . 'assets/usecase-form.css') : FIDES_USE_CASE_CATALOG_VERSION
     );
 
     wp_register_script(
@@ -2057,35 +2086,98 @@ function fides_use_case_catalog_enqueue_assets(): void {
         'fides-use-case-catalog-list',
         FIDES_USE_CASE_CATALOG_URL . 'assets/usecase-catalog.js',
         array('fides-use-case-catalog-ui-lib'),
-        FIDES_USE_CASE_CATALOG_VERSION,
+        file_exists($plugin_dir . 'assets/usecase-catalog.js') ? filemtime($plugin_dir . 'assets/usecase-catalog.js') : FIDES_USE_CASE_CATALOG_VERSION,
         true
     );
     wp_register_script(
         'fides-use-case-discovery',
         FIDES_USE_CASE_CATALOG_URL . 'assets/usecase-discovery.js',
         array(),
-        FIDES_USE_CASE_CATALOG_VERSION,
+        file_exists($plugin_dir . 'assets/usecase-discovery.js') ? filemtime($plugin_dir . 'assets/usecase-discovery.js') : FIDES_USE_CASE_CATALOG_VERSION,
         true
     );
 }
 add_action('wp_enqueue_scripts', 'fides_use_case_catalog_enqueue_assets');
 
+/**
+ * Pilot overview (the page with [fides_use_case_catalog] and the design-pilot marker).
+ * Empty when this site only has the classic listing.
+ */
+function fides_use_case_catalog_pilot_overview_url(): string {
+    $posts = get_posts(array(
+        'post_type'        => 'page',
+        'post_status'      => 'publish',
+        'posts_per_page'   => 50,
+        's'                => '[fides_use_case_catalog',
+        'meta_key'         => '_fides_design_pilot',
+        'meta_value'       => '1',
+        'suppress_filters' => true,
+    ));
+    $fallback = '';
+    foreach ($posts as $post) {
+        if (! $post instanceof WP_Post || ! has_shortcode((string) $post->post_content, 'fides_use_case_catalog')) {
+            continue;
+        }
+        // The classic shortcode (no design="pilot") is the old listing, for example existing-listing.
+        if (! preg_match('/\[fides_use_case_catalog\b[^\]]*design="pilot"/', (string) $post->post_content)) {
+            continue;
+        }
+        $url = (string) get_permalink($post);
+        if (preg_match('#/overview/?$#', (string) get_page_uri($post))) {
+            return $url;
+        }
+        if ($fallback === '') {
+            $fallback = $url;
+        }
+    }
+    return $fallback;
+}
+
+/**
+ * Overview page of the use case catalog (target of Back, the breadcrumb and Cancel in the forms).
+ * The pilot page wins over the classic listing, so a review site links to /overview/ and not to an older catalog page.
+ */
+function fides_use_case_catalog_overview_url(): string {
+    $url = fides_use_case_catalog_pilot_overview_url();
+    if ($url === '') {
+        $page_id = fides_use_case_catalog_listing_page_id();
+        $url = $page_id > 0 ? (string) get_permalink($page_id) : home_url(fides_use_case_catalog_listing_path());
+    }
+    $filtered = apply_filters('fides_use_case_catalog_overview_url', $url);
+    return is_string($filtered) && $filtered !== '' ? $filtered : $url;
+}
+
 function fides_use_case_catalog_render_form_shortcode(string $mode, array $extra = array()): string {
     if (! is_user_logged_in()) {
-        wp_enqueue_style('fides-use-case-catalog-style');
+        wp_enqueue_style('fides-use-case-form');
         $login_url = fides_use_case_catalog_form_login_url();
+        $title = $mode === 'update'
+            ? __('Update use case', 'fides-use-case-catalog')
+            : __('Add a use case', 'fides-use-case-catalog');
         $message = $mode === 'update'
             ? __('You must be signed in to suggest a use case update.', 'fides-use-case-catalog')
             : __('You must be signed in to submit a use case.', 'fides-use-case-catalog');
+        $account = $mode === 'update'
+            ? __('You need a FIDES Community account to suggest a use case update.', 'fides-use-case-catalog')
+            : __('You need a FIDES Community account to submit a use case.', 'fides-use-case-catalog');
+        if (class_exists('Fides_CX_Shell')) {
+            return Fides_CX_Shell::signin_notice(array(
+                'title'     => $title,
+                'account'   => $account,
+                'login_url' => $login_url,
+                'narrow'    => __('Adding and updating a use case works on a larger screen (tablet in landscape, laptop or desktop). Open this page on a wider screen to continue.', 'fides-use-case-catalog'),
+            ));
+        }
         return sprintf(
-            '<div class="fides-use-case-card"><p>%s</p><p><a class="fides-form-login-link" href="%s">%s</a></p></div>',
+            '<div class="fides-use-case-card"><h1>%s</h1><p>%s</p><p><a class="fides-form-login-link" href="%s">%s</a></p></div>',
+            esc_html($title),
             esc_html($message),
             esc_url($login_url),
             esc_html__('Sign in to continue', 'fides-use-case-catalog')
         );
     }
 
-    wp_enqueue_style('fides-use-case-catalog-style');
+    wp_enqueue_style('fides-use-case-form');
     wp_enqueue_script('fides-use-case-catalog-form');
 
     $user = wp_get_current_user();
@@ -2102,6 +2194,10 @@ function fides_use_case_catalog_render_form_shortcode(string $mode, array $extra
             'countries' => array(),
             'vocabularyUrl' => 'https://raw.githubusercontent.com/FIDEScommunity/fides-interop-profiles/main/data/vocabulary.json',
             'vocabularyFallbackUrl' => FIDES_USE_CASE_CATALOG_URL . 'assets/vocabulary.json',
+            'explorerUrl' => class_exists('Fides_DS_Site_Shell') ? Fides_DS_Site_Shell::url('/ecosystem-explorer/') : home_url('/ecosystem-explorer/'),
+            'overviewUrl' => fides_use_case_catalog_overview_url(),
+            // Record pages live at /use-case/{id}/ (Back and "View current listing" in the Update form).
+            'listingUrlBase' => home_url(fides_use_case_catalog_share_path()),
         ),
         $extra
     );
@@ -2158,17 +2254,44 @@ function fides_use_case_catalog_update_form_shortcode(array $atts = array()): st
 add_shortcode('fides_use_case_form', 'fides_use_case_catalog_form_shortcode');
 add_shortcode('fides_use_case_update_form', 'fides_use_case_catalog_update_form_shortcode');
 
-function fides_use_case_catalog_list_shortcode(array $atts = array()): string {
+function fides_use_case_catalog_list_shortcode($atts = array(), $content = ''): string {
+    $atts = is_array($atts) ? $atts : array();
     $atts = shortcode_atts(
         array(
-            'columns' => '3',
+            'columns'    => '3',
+            // design="pilot" renders the FIDES design-system overview; detail_url
+            // points result rows at a detail page instead of the modal share URL.
+            'design'     => '',
+            'detail_url' => '',
+            'title'      => 'Use cases',
+            'add_url'    => '',
+            'intro'      => '',
         ),
         $atts,
         'fides_use_case_catalog'
     );
     $columns = in_array($atts['columns'], array('2', '3', '4'), true) ? $atts['columns'] : '3';
+    $design = ($atts['design'] === 'pilot' && Fides_Use_Case_Design::available()) ? 'pilot' : '';
+    $detail_url = $design === 'pilot' ? esc_url_raw(Fides_Use_Case_Design::local_url((string) $atts['detail_url'])) : '';
     $ask_fides_available = has_action('fides_assistant_enqueue_headless') !== false;
 
+    if ($design === 'pilot' && class_exists('Fides_Use_Case_Overview') && class_exists('Fides_CX_Shell')) {
+        Fides_Use_Case_Design::enqueue();
+        if ($ask_fides_available) {
+            do_action('fides_assistant_enqueue_headless');
+        }
+        return Fides_Use_Case_Overview::render(array(
+            'title'      => sanitize_text_field((string) $atts['title']),
+            'detail_url' => $detail_url,
+            'add_url'    => trim((string) $atts['add_url']),
+            'intro'      => sanitize_text_field((string) $atts['intro']),
+            'content'    => (string) $content,
+        ));
+    }
+
+    if ($design === 'pilot') {
+        Fides_Use_Case_Design::enqueue();
+    }
     wp_enqueue_style('fides-use-case-catalog-style');
     wp_enqueue_style('fides-use-case-catalog-ui-lib');
     if ($ask_fides_available) {
@@ -2204,7 +2327,7 @@ function fides_use_case_catalog_list_shortcode(array $atts = array()): string {
             'vocabularyFallbackUrl' => FIDES_USE_CASE_CATALOG_URL . 'assets/vocabulary.json',
             'ratingsApiBase' => rest_url('fides-catalog/v1'),
             'awardsApiBase' => rest_url('fides-catalog/v1'),
-            'awardProgramKeys' => array('gdt-2026', 'fides-community-2026'),
+            'awardProgramKeys' => fides_use_case_catalog_award_program_keys(),
             'ratingsNonce' => wp_create_nonce('wp_rest'),
             'ratingsIsLoggedIn' => is_user_logged_in(),
             'ratingsLoginUrl' => $ratings_login_url,
@@ -2216,9 +2339,14 @@ function fides_use_case_catalog_list_shortcode(array $atts = array()): string {
             'askFidesPlaceholder' => __('Ask anything about use cases…', 'fides-use-case-catalog'),
             'sharePath' => fides_use_case_catalog_share_path(),
             'listingPath' => fides_use_case_catalog_listing_path(),
+            // true: same-origin data first; false: GitHub first; null: detect *.local hosts.
+            'preferLocalSource' => apply_filters('fides_use_case_catalog_prefer_local_source', null),
         ),
         fides_use_case_catalog_catalog_urls()
     );
+    if ($design === 'pilot' && class_exists('Fides_Organization_Design')) {
+        $config['pilotOrganizationDetailUrl'] = Fides_Organization_Design::pilot_detail_base();
+    }
 
     wp_add_inline_script(
         'fides-use-case-catalog-list',
@@ -2229,6 +2357,22 @@ function fides_use_case_catalog_list_shortcode(array $atts = array()): string {
     $ssr_html = '';
     if (class_exists('Fides_Use_Case_Catalog_SSR')) {
         $ssr_html = Fides_Use_Case_Catalog_SSR::build_initial_html($atts);
+    }
+
+    if ($design === 'pilot') {
+        $add_url = esc_url_raw(trim((string) $atts['add_url']));
+        // Enclosed shortcode content is the page intro: first paragraph under the title.
+        // Nested shortcodes (for example [fides_editorial_inline]) are resolved first, so editorial links follow the site routing.
+        $intro = trim(wp_kses_post(do_shortcode((string) $content)));
+        return sprintf(
+            '<div id="fides-use-case-catalog-root" class="fides-ds fides-uc-pilot" data-columns="%s" data-design="pilot" data-detail-url="%s" data-title="%s" data-add-url="%s" data-intro="%s" aria-busy="true">%s</div>',
+            esc_attr($columns),
+            esc_attr($detail_url),
+            esc_attr(sanitize_text_field((string) $atts['title'])),
+            esc_attr($add_url),
+            esc_attr($intro),
+            $ssr_html
+        ) . Fides_Use_Case_Design::contribute_band_html($add_url);
     }
 
     return sprintf(
@@ -3388,4 +3532,39 @@ function fides_use_case_catalog_handle_refresh_github_action(): void {
     wp_safe_redirect(add_query_arg('github_refreshed', '1', $redirect));
     exit;
 }
+
+/**
+ * Use case overview, record and forms use the same 1440px frame as the wallet views.
+ * The theme content width would otherwise keep those pages narrower.
+ */
+function fides_use_case_catalog_is_use_case_view(string $content): bool {
+    return has_shortcode($content, 'fides_use_case_detail')
+        || has_shortcode($content, 'fides_use_case_form')
+        || has_shortcode($content, 'fides_use_case_update_form')
+        || (has_shortcode($content, 'fides_use_case_catalog') && strpos($content, 'design="pilot"') !== false);
+}
+
+add_filter('body_class', static function (array $classes): array {
+    $post = is_singular() ? get_post() : null;
+    if ($post instanceof WP_Post && fides_use_case_catalog_is_use_case_view((string) $post->post_content)) {
+        $classes[] = 'fides-use-case-view';
+    }
+    return $classes;
+});
+
+add_action('wp_head', static function (): void {
+    $post = is_singular() ? get_post() : null;
+    if (! $post instanceof WP_Post || ! fides_use_case_catalog_is_use_case_view((string) $post->post_content)) {
+        return;
+    }
+    echo '<style id="fides-use-case-view">'
+        . 'body.fides-use-case-view main#main{display:flow-root;background:var(--theme-palette-color-5,#fff)}'
+        . 'body.fides-use-case-view main#main .entry-content>.wp-block-stackable-spacer:first-child{margin-top:0;margin-bottom:0;'
+        . 'background:var(--theme-palette-color-1,#0a6ef3);box-shadow:0 0 0 100vmax var(--theme-palette-color-1,#0a6ef3);clip-path:inset(0 -100vmax)}'
+        . 'body.fides-use-case-view .entry-content>:is(.fides-ds.fides-cx,.fides-use-case-submission-root)'
+        . '{max-width:none!important;width:auto!important;margin-inline:0!important}'
+        . 'body.fides-use-case-view .entry-content>.fides-use-case-card'
+        . '{max-width:1440px!important;width:auto!important;margin-inline:auto!important}'
+        . "</style>\n";
+}, 100);
 

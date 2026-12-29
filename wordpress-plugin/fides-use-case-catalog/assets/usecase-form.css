@@ -1,0 +1,1506 @@
+.fides-use-case-card {
+  border: 1px solid #d4d7dd;
+  border-radius: 12px;
+  padding: 20px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  color: #0f172a;
+}
+
+.fides-use-case-card h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #0f172a;
+  cursor: default !important;
+}
+
+.fides-use-case-card p {
+  margin: 0 0 8px;
+  color: #334155;
+}
+
+.fides-use-case-form {
+  margin-top: 14px;
+  --fides-field-gap: 6px;
+  --fides-field-stack-gap: 28px;
+  --fides-section-block-gap: 32px;
+}
+
+/* Equal space between every field group (previous control → next label) */
+.fides-use-case-form .fides-form-section-body,
+.fides-use-case-form .fides-media-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fides-field-stack-gap);
+}
+
+.fides-use-case-form .fides-form-section-body > *,
+.fides-use-case-form .fides-media-section-body > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Consistent label → help → control spacing across form variants */
+.fides-use-case-form .fides-form-row,
+.fides-use-case-form .fides-linked-field,
+.fides-use-case-form .fides-media-col {
+  display: grid;
+  gap: var(--fides-field-gap);
+}
+
+.fides-use-case-form .fides-form-row > label,
+.fides-use-case-form .fides-linked-field > label,
+.fides-use-case-form .fides-media-col > label {
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  cursor: default !important;
+  display: block;
+}
+
+.fides-use-case-form .fides-form-row > .fides-help,
+.fides-use-case-form .fides-linked-field > .fides-help,
+.fides-use-case-form .fides-linked-field-intro,
+.fides-use-case-form .fides-media-col-help,
+.fides-use-case-form .fides-submitter-hint,
+.fides-use-case-form .fides-contact-email-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.fides-use-case-form .fides-form-row {
+  margin-bottom: 0;
+}
+
+.fides-form-row input,
+.fides-form-row select,
+.fides-form-row textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.fides-use-case-form .fides-form-row select {
+  --fides-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  padding-right: 2.5rem;
+  background-image: var(--fides-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.fides-use-case-form .fides-form-row select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.fides-use-case-form .fides-form-row select:disabled {
+  --fides-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  cursor: not-allowed;
+}
+
+.fides-use-case-form .fides-form-row--invalid,
+.fides-use-case-form .fides-linked-field--invalid {
+  background: #fef2f2;
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+.fides-use-case-form .fides-form-choices--invalid {
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff1f2;
+  box-shadow: inset 0 0 0 1px #fecaca;
+}
+
+.fides-use-case-form .fides-consent--invalid {
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+.fides-use-case-form .fides-form-field-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.fides-use-case-form .fides-form-field-invalid:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25) !important;
+}
+
+.fides-form-row input::placeholder,
+.fides-form-row textarea::placeholder {
+  color: #64748b;
+}
+
+.fides-form-row textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.fides-form-choices {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+/* Match vertical rhythm of lookup fields (chip list margin-top). */
+.fides-taxonomy-field > .fides-form-choices {
+  margin-bottom: 8px;
+}
+
+.fides-form-choices .fides-form-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #334155;
+  cursor: pointer;
+  margin: 0;
+}
+
+.fides-form-choice input[type="checkbox"],
+.fides-form-choice input[type="radio"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.fides-form-choices--single {
+  grid-template-columns: 1fr;
+}
+
+.fides-form-choices-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  min-height: 44px;
+}
+
+.fides-form-choices-inline .fides-form-choice {
+  flex: 0 0 auto;
+}
+
+.fides-form-label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.fides-form-choice span {
+  line-height: 1.35;
+}
+
+.fides-form-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.fides-form-grid-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 0;
+}
+
+.fides-form-grid-pair .fides-form-row {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* Align label → help → control across both columns so the fields line up,
+   regardless of how many lines the help text wraps to. */
+.fides-form-grid-pair--aligned {
+  grid-template-rows: auto auto auto;
+  row-gap: var(--fides-field-gap);
+  align-items: start;
+}
+
+.fides-form-grid-pair--aligned .fides-form-row {
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  height: 100%;
+}
+
+.fides-form-grid-pair--aligned .fides-form-row > .fides-help {
+  align-self: start;
+}
+
+.fides-form-grid-pair--aligned .fides-form-choices-inline {
+  align-self: stretch;
+}
+
+.fides-form-row textarea.fides-user-journey {
+  min-height: 132px;
+  white-space: pre-wrap;
+}
+
+.fides-form-row textarea.fides-user-journey::placeholder {
+  white-space: pre-line;
+}
+
+.fides-help {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.fides-use-case-form .fides-linked-field {
+  margin-bottom: 0;
+}
+
+.fides-linked-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.fides-linked-inputs input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.fides-linked-inputs input::placeholder {
+  color: #64748b;
+}
+
+.fides-secondary-btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  padding: 10px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fides-linked-inputs .fides-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  border-radius: 8px;
+  font-weight: 500;
+  box-sizing: border-box;
+  align-self: stretch;
+  height: 100%;
+}
+
+.fides-secondary-btn:hover {
+  background: #f8fafc;
+}
+
+.fides-lookup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.fides-lookup-panel:empty,
+.fides-lookup-panel:not(:has(.fides-lookup-hint:not([hidden]))):not(:has(.fides-lookup-results:not(:empty))) {
+  display: none;
+  margin: 0;
+}
+
+.fides-lookup-panel .fides-lookup-hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #2563eb;
+  line-height: 1.35;
+}
+
+.fides-lookup-hint[hidden] {
+  display: none;
+}
+
+.fides-lookup-panel .fides-lookup-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 168px;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.fides-lookup-results:empty {
+  display: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.fides-lookup-results li {
+  margin: 0;
+}
+
+.fides-lookup-results li + li {
+  border-top: 1px solid #e2e8f0;
+}
+
+.fides-lookup-results .fides-lookup-option {
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 0;
+  text-align: left;
+  padding: 8px 12px;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  transition: background 0.15s ease;
+}
+
+.fides-lookup-results .fides-lookup-option:hover,
+.fides-lookup-results .fides-lookup-option:focus-visible {
+  background: #eff6ff;
+  outline: none;
+}
+
+.fides-lookup-option-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.fides-lookup-option-title {
+  display: block;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.fides-lookup-option-subtitle {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.fides-lookup-option-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.fides-lookup-empty span {
+  display: block;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.fides-lookup-more span {
+  display: block;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.fides-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fides-chip-list:not(:empty) {
+  margin-top: 8px;
+}
+
+.fides-chip-list:empty {
+  display: none;
+}
+
+.fides-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 8px 4px 10px;
+  background: #f8fafc;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.fides-chip .fides-chip-source {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.fides-chip button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #475569;
+}
+
+.fides-consent {
+  margin: 14px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.fides-consent label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+
+.fides-form-actions button {
+  border: 0;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+
+.fides-form-message {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.fides-form-message.is-error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.fides-form-message.is-success {
+  color: #166534;
+}
+
+.fides-form-account-email {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #374151;
+}
+
+
+/* Catalog submission form specifics (organization + wallet) */
+.fides-org-fields[hidden],
+.fides-use-case-fields[hidden],
+.fides-use-case-optional-sections[hidden] {
+  display: none !important;
+}
+
+.fides-org-form .fides-org-update-picker-body + .fides-org-fields:not([hidden]),
+.fides-use-case-form .fides-org-update-picker-body + .fides-use-case-fields:not([hidden]) {
+  margin-top: var(--fides-field-stack-gap);
+  padding-top: var(--fides-field-stack-gap);
+  border-top: 1px solid #e2e8f0;
+}
+
+.fides-org-form .fides-org-update-picker-body,
+.fides-use-case-form .fides-org-update-picker-body {
+  margin-bottom: 0;
+}
+
+.fides-org-form .fides-update-banner-row[hidden],
+.fides-org-form #fides-org-search-block[hidden],
+.fides-org-form .fides-org-submit-block[hidden],
+.fides-use-case-form .fides-update-banner-row[hidden],
+.fides-use-case-form #fides-use-case-search-block[hidden],
+.fides-use-case-form #fides-use-case-org-search-block[hidden],
+.fides-use-case-form .fides-org-submit-block[hidden] {
+  display: none !important;
+}
+
+.fides-org-form .fides-update-banner-row:not([hidden]),
+.fides-use-case-form .fides-update-banner-row:not([hidden]) {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-bottom: 4px;
+  box-sizing: border-box;
+}
+
+.fides-org-form .fides-update-banner,
+.fides-use-case-form .fides-update-banner {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.35em;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 14px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+
+.fides-org-form .fides-update-banner-label,
+.fides-use-case-form .fides-update-banner-label {
+  flex-shrink: 0;
+}
+
+.fides-org-form .fides-update-banner-row .fides-secondary-btn,
+.fides-use-case-form .fides-update-banner-row .fides-secondary-btn {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+
+.fides-org-form .fides-update-banner code,
+.fides-use-case-form .fides-update-banner code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 0.15em;
+}
+
+.fides-org-form .fides-update-banner-plan,
+.fides-use-case-form .fides-update-banner-plan {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fides-org-form .fides-id-preview {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  color: #475569;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.fides-use-case-submission-root .fides-org-form-login-link {
+  font-weight: 600;
+}
+
+/* Theme-safe colors (WP themes sometimes force white headings/inputs). */
+.fides-use-case-submission-root .fides-use-case-card,
+.fides-use-case-submission-root .fides-use-case-form,
+.fides-use-case-submission-root .fides-form-section {
+  color: #0f172a;
+}
+
+.fides-use-case-submission-root .fides-form-section-title,
+.fides-use-case-submission-root .fides-form-section h3,
+.fides-use-case-submission-root .fides-use-case-card h3 {
+  color: #0f172a !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form label,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-label {
+  color: #0f172a !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form input:not([type="checkbox"]):not([type="radio"]),
+.fides-use-case-submission-root .fides-use-case-form select,
+.fides-use-case-submission-root .fides-use-case-form textarea,
+.fides-use-case-submission-root .fides-linked-inputs input {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form input::placeholder,
+.fides-use-case-submission-root .fides-use-case-form textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+.fides-use-case-submission-root .fides-form-choices {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+/* Validation highlights must win over theme-safe input borders above. */
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-linked-field--invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-linked-field--invalid {
+  background: #fef2f2 !important;
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  box-shadow: inset 3px 0 0 #dc2626 !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid > label,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid > .fides-form-label,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid > label,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid > .fides-form-label {
+  color: #b91c1c !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid input:not([type="checkbox"]):not([type="radio"]),
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid select,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid textarea,
+.fides-use-case-submission-root .fides-use-case-form input.fides-form-field-invalid,
+.fides-use-case-submission-root .fides-use-case-form select.fides-form-field-invalid,
+.fides-use-case-submission-root .fides-use-case-form textarea.fides-form-field-invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid input:not([type="checkbox"]):not([type="radio"]),
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid select,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-row--invalid textarea,
+.fides-use-case-submission-root .fides-use-case-form input.fides-form-field-invalid,
+.fides-use-case-submission-root .fides-use-case-form select.fides-form-field-invalid,
+.fides-use-case-submission-root .fides-use-case-form textarea.fides-form-field-invalid {
+  border: 1px solid #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-form-choices--invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-form-choices--invalid {
+  background: #fff1f2 !important;
+  border: 1px solid #fecaca !important;
+  box-shadow: inset 0 0 0 1px #fecaca !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-consent--invalid,
+.fides-use-case-submission-root .fides-use-case-form .fides-consent--invalid {
+  background: #fef2f2 !important;
+  box-shadow: inset 3px 0 0 #dc2626 !important;
+}
+.fides-submitter-grid {
+  align-items: stretch;
+}
+
+/* Keep side-by-side controls aligned when hint text wraps unevenly */
+.fides-submitter-grid > .fides-form-row {
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+  min-height: 0;
+}
+
+.fides-submitter-grid > .fides-form-row > select,
+.fides-submitter-grid > .fides-form-row > input {
+  align-self: end;
+}
+
+.fides-submitter-block .fides-form-row select,
+.fides-submitter-block .fides-form-row input.fides-input-locked[readonly] {
+  min-height: 42px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.fides-submitter-block .fides-form-row select {
+  padding-right: 2.5rem;
+}
+
+.fides-submitter-block select:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.fides-input-locked,
+.fides-form-row input.fides-input-locked[readonly] {
+  background: #f1f5f9;
+  color: #334155;
+  cursor: default;
+}
+.fides-form-section {
+  margin: var(--fides-section-block-gap) 0 12px;
+  padding: 18px 16px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.fides-form-section-first {
+  margin-top: 0;
+}
+
+.fides-form-section-body > .fides-form-account-email:last-child {
+  margin-bottom: 0;
+}
+
+.fides-form-section-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.fides-form-section-intro {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.fides-form-accordion {
+  padding: 0;
+  overflow: hidden;
+}
+
+.fides-form-accordion-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.fides-form-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fides-form-accordion-summary::marker {
+  content: "";
+}
+
+.fides-form-accordion-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fides-form-accordion .fides-form-section-title,
+.fides-form-section > .fides-form-accordion-heading .fides-form-section-title {
+  margin: 0;
+}
+
+.fides-form-section > .fides-form-accordion-heading {
+  margin-bottom: 6px;
+}
+
+.fides-form-accordion-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  line-height: 1.4;
+}
+
+.fides-form-accordion-chevron {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #475569;
+  border-bottom: 2px solid #475569;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+  margin-top: -4px;
+}
+
+.fides-form-accordion[open] .fides-form-accordion-chevron {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+
+.fides-form-accordion-summary:hover {
+  background: rgba(59, 130, 246, 0.04);
+}
+
+.fides-form-accordion-summary:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.fides-form-accordion-panel {
+  padding: 0 16px 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.fides-form-accordion-panel .fides-form-section-intro {
+  margin-top: 14px;
+}
+
+.fides-use-case-form .fides-form-label-with-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fides-use-case-form .fides-form-row > .fides-form-label-with-info > .fides-form-label,
+.fides-use-case-form .fides-form-row > .fides-form-label-with-info > label,
+.fides-use-case-form .fides-linked-field > .fides-form-label-with-info > label {
+  margin: 0;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.fides-form-grid-pair .fides-form-row select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Same (i) and definition dialog as the connector detail page. */
+.fides-cxf .fides-vocab-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #51647C;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.fides-cxf .fides-vocab-info:hover { color: #0759BA; }
+
+.fides-cxf .fides-vocab-info:focus { outline: none; }
+
+.fides-cxf .fides-vocab-info:focus-visible {
+  outline: 2px solid #0759BA;
+  outline-offset: -4px;
+}
+
+.fides-vocab-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  z-index: 10000000;
+}
+
+.fides-vocab-popup {
+  position: fixed;
+  z-index: 10000001;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #DCE5F0;
+  border-radius: 0;
+  background: #fff;
+  color: #14243D;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.24);
+}
+
+.fides-vocab-popup__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 12px 32px;
+  border-bottom: 1px solid #DCE5F0;
+}
+
+.fides-vocab-popup__title {
+  margin: 0;
+  padding-top: 8px;
+  color: #14243D;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+
+.fides-vocab-popup__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #14243D;
+  cursor: pointer;
+}
+
+.fides-vocab-popup__close:hover { background: #F6F8FC; }
+
+.fides-vocab-popup__close:focus-visible {
+  outline: 2px solid #0759BA;
+  outline-offset: -2px;
+}
+
+.fides-vocab-popup__body {
+  display: grid;
+  gap: 8px;
+  padding: 24px 32px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.fides-vocab-popup__body p { margin: 0 0 12px; overflow-wrap: anywhere; }
+
+.fides-vocab-popup__label {
+  margin: 0;
+  color: #51647C;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fides-vocab-popup__body strong { font-weight: 650; }
+
+@media (max-width: 599px) {
+  .fides-vocab-popup__head { padding-left: 24px; }
+  .fides-vocab-popup__body { padding-left: 24px; padding-right: 24px; }
+}
+
+.fides-field-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.fides-description-limit-notice {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.fides-description-limit-notice a {
+  color: #6d28d9;
+}
+
+.fides-description-counter {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fides-form-row--pro-locked .fides-input-pro-locked,
+.fides-form-section--pro-locked .fides-input-pro-locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.fides-cxf .fides-field-meta > .fides-description-limit-notice,
+.fides-cxf .fides-field-meta > .fides-description-counter {
+  margin: 0;
+}
+
+.fides-use-case-form .fides-recognition-group .fides-media-inputs .fides-recognition-title,
+.fides-use-case-form .fides-recognition-group .fides-media-inputs .fides-recognition-url {
+  min-width: 0;
+}
+
+.fides-media-section-body .fides-media-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 0;
+}
+
+.fides-media-col {
+  min-width: 0;
+  align-content: start;
+}
+
+.fides-use-case-form .fides-media-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-inputs {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-inputs--image {
+  grid-template-columns: minmax(0, 1fr) 5.75rem 5.75rem;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-inputs--video {
+  grid-template-columns: minmax(0, 1fr) 5.75rem;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-inputs--recognition {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 5.75rem;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-field-input,
+.fides-use-case-form .fides-media-row .fides-media-url-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.fides-use-case-form .fides-media-row .fides-media-field-input:focus,
+.fides-use-case-form .fides-media-row .fides-media-url-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.fides-use-case-form .fides-media-row .fides-media-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.75rem;
+  min-width: 5.75rem;
+  min-height: 42px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 8px;
+  font-weight: 500;
+  box-sizing: border-box;
+  margin: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fides-use-case-form .fides-media-row .fides-image-preview {
+  margin-top: 0.35rem;
+}
+
+.fides-use-case-form .fides-media-row .fides-image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  width: auto;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.fides-use-case-form .fides-upload-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-field-input,
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-url-input,
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-field-input,
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-url-input {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-action-btn,
+.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-action-btn {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+@media (max-width: 768px) {
+  .fides-media-section-body .fides-media-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .fides-use-case-form .fides-media-row .fides-media-inputs--image,
+  .fides-use-case-form .fides-media-row .fides-media-inputs--video,
+  .fides-use-case-form .fides-media-row .fides-media-inputs--recognition {
+    grid-template-columns: 1fr;
+  }
+
+  .fides-use-case-form .fides-media-row .fides-media-action-btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ---- Connector-specific additions ---- */
+
+.fides-use-case-form .fides-form-row[hidden],
+.fides-use-case-form .fides-form-row.is-hidden,
+.fides-use-case-form .fides-form-accordion[hidden],
+.fides-use-case-form .fides-form-accordion.is-hidden {
+  display: none !important;
+}
+
+.fides-use-case-form .fides-form-choice--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Design pilot layout (Add / Update): section navigation and collapsible sections, in the style of the new catalog
+ * and record page. Scoped to .fides-cxf so other catalogs that copy this stylesheet are not affected.
+ * Desktop only: below 1024px the form is replaced by a note (no submit there).
+ * ------------------------------------------------------------------------------------------------------------- */
+.fides-cxf {
+  --cxf-ink: #12213C;
+  --cxf-text: #405673;
+  --cxf-muted: #51647C;
+  --cxf-link: #0759BA;
+  --cxf-brand: var(--fides-ds-brand, #0a6ef3);
+  --cxf-brand-dark: var(--fides-ds-link, #0848a3);
+  --cxf-focus: #075DCC;
+  --cxf-line: #DCE5F0;
+  --cxf-field: #BFCDE0;
+  --cxf-soft: #F6F8FC;
+  --cxf-intro: #EBF1F8;
+  --cxf-current: #EAF2FB;
+  color: var(--cxf-ink);
+  font-family: var(--fides-ds-font, "FIDES Inter", Inter, system-ui, sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.fides-cxf *, .fides-cxf *::before, .fides-cxf *::after { box-sizing: border-box; }
+.fides-cxf a { color: var(--cxf-link); text-decoration: underline; text-underline-offset: 3px; }
+.fides-cxf a:hover { text-decoration-thickness: 2px; }
+.fides-cxf a:focus-visible, .fides-cxf button:focus-visible, .fides-cxf summary:focus-visible,
+.fides-cxf input:focus-visible, .fides-cxf select:focus-visible, .fides-cxf textarea:focus-visible {
+  outline: 2px solid var(--cxf-focus);
+  outline-offset: 2px;
+}
+.fides-cxf-visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.fides-cxf-small { display: none; }
+@media (max-width: 1023.98px) {
+  .fides-cxf-small { display: block; padding: 20px; border: 1px solid var(--cxf-line); background: var(--cxf-intro); }
+  .fides-cxf-small__title { margin: 0 0 8px; color: var(--cxf-ink); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .fides-cxf-small p { margin: 0 0 8px; color: var(--cxf-text); }
+  .fides-cxf-page { display: none; }
+}
+
+/* Same page width and gutters as the catalog and record page (.fides-cx__page). */
+.fides-cxf-page { max-width: 1440px; margin-inline: auto; padding: 28px var(--fides-ds-space-6, 32px) 64px; }
+@media (min-width: 1100px) { .fides-cxf-page { padding-inline: var(--fides-ds-space-7, 48px); } }
+.fides-cxf-small { margin: 24px 16px; }
+.fides-cxf-back { margin: 0 0 18px; font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; }
+.fides-cxf-back a { text-decoration: none; }
+.fides-cxf-back a::before { content: "\2190\00a0"; }
+.fides-cxf-back a:hover { text-decoration: underline; }
+.fides-cxf-intro { margin: 0 0 28px; padding: 24px 28px; border-radius: 8px; background: var(--cxf-current); }
+.fides-cxf-intro__title { margin: 0; color: #14243D; font-size: 2.25rem; font-weight: 750; line-height: 2.625rem; letter-spacing: 0; }
+.fides-cxf-intro__lead { margin: 0; color: #51647C; font-size: 1rem; line-height: 1.375rem; font-weight: 400; }
+
+.fides-cxf .fides-use-case-form { margin-top: 0; --fides-field-stack-gap: 32px; }
+
+/* Update: connector picker and the "Editing" bar */
+.fides-cxf-picker { margin: 0 0 28px; max-width: 640px; }
+.fides-cxf--revealed .fides-cxf-picker { max-width: none; }
+.fides-cxf-picker__title { margin: 0 0 8px; color: var(--cxf-ink); font-size: 1.375rem; font-weight: 700; line-height: 1.75rem; }
+.fides-cxf .fides-cxf-editing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px 18px; border: 1px solid var(--cxf-line); border-radius: 8px; background: #fff; }
+.fides-cxf .fides-cxf-editing[hidden] { display: none; }
+.fides-cxf .fides-cxf-editing .fides-update-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; padding: 0; border: 0; background: none; }
+.fides-cxf .fides-cxf-editing .fides-update-banner-label { color: #14243D; font-size: 1.0625rem; font-weight: 400; line-height: 1.4375rem; }
+.fides-cxf .fides-cxf-editing strong { color: #14243D; font-size: 1.0625rem; font-weight: 700; line-height: 1.4375rem; }
+.fides-cxf .fides-cxf-editing code { padding: 0; background: none; color: #51647C; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; }
+.fides-cxf-editing__actions { display: flex; align-items: center; gap: 20px; }
+.fides-cxf-link { font-size: 0.875rem; font-weight: 600; }
+.fides-cxf-link::after { content: "\00a0\2197"; }
+.fides-cxf-link[hidden] { display: none; }
+
+/* Two columns: section navigation and the sections */
+.fides-cxf-layout { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.fides-cxf-nav { position: sticky; top: 24px; }
+.fides-cxf-nav ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fides-cxf-nav li { margin: 0; }
+.fides-cxf .fides-cxf-nav__link { display: block; padding: 12px 16px; border-radius: 6px; color: #14243D; font-size: 0.9375rem; font-weight: 500; line-height: 1.3125rem; text-decoration: none; }
+.fides-cxf .fides-cxf-nav__link:hover { background: var(--cxf-soft); text-decoration: none; }
+.fides-cxf .fides-cxf-nav__link[aria-current="true"] { background: var(--cxf-current); color: var(--cxf-link); font-weight: 700; }
+.fides-cxf .fides-cxf-nav__link:focus-visible { outline-offset: -2px; }
+.fides-cxf:not(.fides-cxf--revealed) [data-cxf-optional] { display: none; }
+.fides-cxf--update:not(.fides-cxf--revealed) .fides-cxf-nav,
+.fides-cxf--update:not(.fides-cxf--revealed) .fides-cxf-required,
+.fides-cxf--update:not(.fides-cxf--revealed) #fides-cxf-section-overview { display: none; }
+.fides-cxf--update:not(.fides-cxf--revealed) .fides-cxf-layout { display: block; }
+
+.fides-cxf-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.fides-cxf-required { margin: 0; color: var(--cxf-muted); font-size: 0.875rem; line-height: 1.25rem; }
+.fides-cxf .fides-use-case-optional-sections { display: flex; flex-direction: column; gap: 16px; }
+.fides-cxf .fides-use-case-optional-sections[hidden] { display: none; }
+
+/* Sections */
+.fides-cxf .fides-cxf-section { margin: 0; padding: 0; border: 1px solid var(--cxf-line); border-radius: 7px; background: #fff; scroll-margin-top: 24px; overflow: visible; }
+.fides-cxf .fides-cxf-section__summary { padding: 15px 18px; border-radius: 7px; background: var(--cxf-soft); }
+.fides-cxf .fides-cxf-section[open] > .fides-cxf-section__summary { border-radius: 7px 7px 0 0; border-bottom: 1px solid var(--cxf-line); }
+.fides-cxf .fides-cxf-section__summary:hover { background: #EEF3FA; }
+.fides-cxf .fides-cxf-section__summary:focus-visible { outline: 2px solid var(--cxf-focus); outline-offset: 2px; }
+/* Title, summary line and chevron are direct children of <summary>, so the title can be a real heading. */
+.fides-cxf .fides-cxf-section__summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 3px; align-items: center; }
+.fides-cxf-section__summary > .fides-cxf-section__title,
+.fides-cxf-section__summary > .fides-cxf-section__summary-text { grid-column: 1; min-width: 0; }
+.fides-cxf-section__summary > .fides-form-accordion-chevron { grid-column: 2; grid-row: 1 / span 2; }
+/* Keep the form font on the section titles; the theme gives every h2 its own. */
+.fides-cxf .fides-cxf-section__summary > .fides-cxf-section__title { font-family: inherit; }
+.fides-cxf .fides-cxf-section__title { margin: 0; color: #14243D; font-size: 1.0625rem; font-weight: 650; line-height: 1.4375rem; }
+.fides-cxf-section__summary-text { color: #51647C; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; }
+.fides-cxf .fides-form-accordion-chevron { border-color: var(--cxf-muted); }
+.fides-cxf .fides-cxf-section__panel { padding: 4px 18px 24px; border-top: 0; }
+.fides-cxf .fides-cxf-section__panel > .fides-form-section-body,
+.fides-cxf .fides-cxf-section__panel > .fides-use-case-fields { margin-top: 18px; }
+.fides-cxf .fides-form-section-intro { margin: 18px 0 0; color: var(--cxf-text); font-size: 0.875rem; line-height: 1.25rem; }
+.fides-cxf .fides-cxf-empty { margin: 0; color: #51647C; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; }
+.fides-cxf .fides-cxf-empty[hidden] { display: none; }
+.fides-cxf .fides-cxf-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+.fides-cxf .fides-cxf-subtitle { margin: 0; color: var(--cxf-ink); font-size: 1rem; font-weight: 650; line-height: 1.375rem; }
+
+/* Fields */
+.fides-cxf .fides-use-case-form .fides-form-row > label,
+.fides-cxf .fides-use-case-form .fides-form-row > .fides-form-label,
+.fides-cxf .fides-use-case-form .fides-linked-field > label,
+.fides-cxf .fides-media-col > label {
+  color: #14243D;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+.fides-cxf .fides-use-case-form .fides-form-row > .fides-help,
+.fides-cxf .fides-use-case-form .fides-linked-field > .fides-help,
+.fides-cxf .fides-use-case-form .fides-media-col-help { color: #51647C; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; }
+.fides-cxf .fides-form-row input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.fides-cxf .fides-form-row select,
+.fides-cxf .fides-form-row textarea,
+.fides-cxf .fides-linked-inputs input {
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--cxf-field);
+  border-radius: 6px;
+  background-color: #fff;
+  color: #14243D;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.3125rem;
+}
+.fides-cxf .fides-form-row input::placeholder,
+.fides-cxf .fides-form-row textarea::placeholder,
+.fides-cxf .fides-linked-inputs input::placeholder { color: #51647C; opacity: 1; }
+.fides-cxf .fides-form-row textarea { min-height: 96px; }
+.fides-cxf .fides-form-row input:focus, .fides-cxf .fides-form-row select:focus, .fides-cxf .fides-form-row textarea:focus,
+.fides-cxf .fides-linked-inputs input:focus {
+  border-color: var(--cxf-focus);
+  box-shadow: none;
+  outline: 2px solid var(--cxf-focus);
+  outline-offset: 0;
+}
+.fides-cxf .fides-form-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  padding: 8px 12px;
+}
+.fides-cxf .fides-form-choices .fides-form-choice {
+  align-items: flex-start;
+  gap: 8px;
+  color: #14243D;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+.fides-cxf .fides-form-choice span { line-height: 1.25rem; }
+.fides-cxf .fides-form-choice input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--cxf-brand);
+}
+
+/* Footer: contact, consent and actions */
+.fides-cxf .fides-cxf-submit { display: flex; flex-direction: column; gap: 18px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--cxf-line); }
+.fides-cxf .fides-cxf-submit[hidden] { display: none; }
+.fides-cxf .fides-cxf-actions { display: flex; align-items: center; justify-content: flex-end; gap: 22px; margin: 0; }
+.fides-cxf .fides-cxf-actions button[type="submit"] {
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--cxf-brand);
+  border-radius: 0;
+  background: var(--cxf-brand);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3125rem;
+}
+.fides-cxf .fides-cxf-actions button[type="submit"]:hover { border-color: var(--cxf-brand-dark); background: var(--cxf-brand-dark); }
+.fides-cxf .fides-cxf-cancel { padding: 10px 4px; border: 0; background: none; color: var(--cxf-link); font-family: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.3125rem; text-decoration: none; cursor: pointer; }
+.fides-cxf .fides-cxf-cancel:hover { text-decoration: underline; }
+.fides-cxf .fides-secondary-btn,
+.fides-cxf .fides-use-case-form .fides-media-row .fides-media-action-btn,
+.fides-cxf .fides-linked-inputs .fides-secondary-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 10px 16px;
+  border: 1px solid var(--cxf-field);
+  border-radius: 0;
+  background: #fff;
+  color: #14243D;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3125rem;
+}
+.fides-cxf .fides-secondary-btn:hover,
+.fides-cxf .fides-use-case-form .fides-media-row .fides-media-action-btn:hover,
+.fides-cxf .fides-linked-inputs .fides-secondary-btn:hover {
+  border-color: var(--cxf-link);
+  background: var(--cxf-current);
+  color: var(--cxf-link);
+}
+.fides-cxf.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-action-btn {
+  border: 1px solid var(--cxf-field) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #14243D !important;
+}
+.fides-cxf.fides-use-case-submission-root .fides-use-case-form .fides-media-row .fides-media-action-btn:hover {
+  border-color: var(--cxf-link) !important;
+  background: var(--cxf-current) !important;
+  color: var(--cxf-link) !important;
+}
+
+/* Overview is a plain, always-open section (no collapse control). */
+.fides-cxf .fides-cxf-section--static { padding: 0; border: 0; background: none; }
+.fides-cxf .fides-cxf-overview__title { margin: 0 0 4px; color: #14243D; font-size: 1.375rem; font-weight: 700; line-height: 1.75rem; }
+.fides-cxf .fides-cxf-section--static > .fides-cxf-required { margin: 0 0 16px; }
+
+/* Paper form header: padding 24×28, 8px between title and lead, no fixed height. */
+.fides-cxf-intro { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+
+/* Editing: label, name, id and plan on one line (like the Add organization row); wraps only when space runs out. */
+.fides-cxf .fides-use-case-form .fides-cxf-editing:not([hidden]) { align-items: center; margin-bottom: 24px; }
+.fides-cxf .fides-cxf-editing .fides-update-banner { flex-direction: row; align-items: center; gap: 4px 6px; }
+.fides-cxf .fides-cxf-editing .fides-update-banner > * { margin: 0; }
+
+/* Side-by-side fields share label, help and control rows, so inputs line up whatever the help length.
+   The same 6px separates label and help as on a single field. The control sits 4px further down. */
+.fides-cxf .fides-form-grid-pair { grid-template-rows: auto auto auto; row-gap: var(--fides-field-gap, 6px); align-items: start; }
+.fides-cxf .fides-form-grid-pair > .fides-form-row { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+.fides-cxf .fides-form-grid-pair > .fides-form-row > label,
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-form-label,
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-form-label-with-info { grid-row: 1; }
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-help { grid-row: 2; }
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-help + *,
+.fides-cxf .fides-form-grid-pair > .fides-form-row > label + :not(.fides-help),
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-form-label + :not(.fides-help),
+.fides-cxf .fides-form-grid-pair > .fides-form-row > .fides-form-label-with-info + :not(.fides-help) { grid-row: 3; }
+.fides-cxf .fides-use-case-form .fides-help + * { margin-top: 4px; }
+
+/* Top row like the catalog detail page: Back, then the breadcrumb, 14/22 on one line, 28px above the intro. */
+.fides-cxf-page { padding-top: 32px; }
+.fides-cxf-top { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 20px; min-height: 24px; margin: 0 0 28px; font-size: 0.875rem; line-height: 1.375rem; }
+.fides-cxf-top .fides-cxf-back { flex: 0 0 auto; margin: 0; font-size: inherit; font-weight: 400; line-height: inherit; }
+.fides-cxf-top .fides-cxf-back a { color: var(--cxf-text); }
+.fides-cxf-top .fides-cxf-crumbs { min-width: 0; margin: 0; padding-left: 20px; border-left: 1px solid var(--cxf-line); font-size: inherit; line-height: inherit; }
+
+/* Add Overview: intro, Organization label, help and search field each on their own line, field spacing as elsewhere. */
+.fides-cxf .fides-cxf-section--static > .fides-form-section-intro { margin: 0 0 var(--fides-field-stack-gap, 28px); }
+.fides-cxf .fides-use-case-form .fides-linked-field:not([hidden]) { display: flex; flex-direction: column; gap: var(--fides-field-gap, 6px); }
+.fides-cxf .fides-use-case-form .fides-linked-field > label,
+.fides-cxf .fides-use-case-form .fides-linked-field > .fides-help { display: block; margin: 0; }
+.fides-cxf #fides-use-case-org-picker { margin-bottom: var(--fides-field-stack-gap, 28px); }
+
+/* Confirmation after submit (Paper: Add / Update confirmation). */
+.fides-cxf-done { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; margin: 0 0 48px; padding: 32px 36px; border-radius: 8px; background: var(--cxf-current); }
+.fides-cxf-done[hidden] { display: none; }
+.fides-cxf-done:focus { outline: none; }
+.fides-cxf-done:focus-visible { outline: 2px solid var(--cxf-focus); outline-offset: 2px; }
+.fides-cxf-done__icon { display: inline-flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 50%; background: #fff; color: var(--cxf-link); font-size: 1.375rem; font-weight: 750; }
+.fides-cxf-done__title { margin: 0; color: var(--cxf-ink); font-size: 2.25rem; font-weight: 750; line-height: 1.2; }
+.fides-cxf-done__text { max-width: 700px; margin: 0; color: var(--cxf-text); font-size: 1rem; line-height: 1.4375rem; }
+.fides-cxf-done__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 8px; }
+/* Same rest / hover / focus as the form's primary submit button; overrides the theme link colours. */
+.fides-cxf .fides-cxf-done a.fides-cxf-done__primary { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 11px 18px; border: 1px solid var(--cxf-brand); border-radius: 0; background: var(--cxf-brand); color: #fff !important; font-size: 0.9375rem; font-weight: 700; line-height: 1.3125rem; text-decoration: none !important; }
+.fides-cxf .fides-cxf-done a.fides-cxf-done__primary:hover { border-color: var(--cxf-brand-dark); background: var(--cxf-brand-dark); color: #fff !important; text-decoration: none !important; }
+.fides-cxf .fides-cxf-done a.fides-cxf-done__primary:focus-visible { outline: 2px solid var(--cxf-focus); outline-offset: 2px; color: #fff !important; }
+.fides-cxf-intro[hidden] { display: none; }
+.fides-cxf .fides-media-section-body .fides-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: var(--fides-field-gap, 6px) 16px; align-items: start; margin: 0; }
+.fides-cxf .fides-media-section-body .fides-media-col { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--fides-field-gap, 6px); min-width: 0; margin: 0; }
+.fides-cxf .fides-media-col > label,
+.fides-cxf .fides-media-col > .fides-media-col-help { display: block; margin: 0; }
+.fides-cxf .fides-media-col > .fides-media-rows { margin: 0; }
+
+/* Breadcrumb: one line, without the theme's list numbering. Same rules as the wallet form. */
+.fides-cxf-top .fides-cxf-crumbs ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.25rem; }
+.fides-cxf-top .fides-cxf-crumbs li { margin: 0; padding: 0; }
+.fides-cxf-top .fides-cxf-crumbs li + li::before { content: "/"; margin: 0 8px; color: #51647C; }

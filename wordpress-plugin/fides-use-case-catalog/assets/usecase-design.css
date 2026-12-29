@@ -1,0 +1,2402 @@
+/*
+ * Use-case pages on the shared FIDES design system (pilot).
+ * Depends on fides-design-system (fides-community-tools-tiles). Only applies to
+ * .fides-uc-pilot (overview), .fides-uc-detail (detail) and .fides-uc-featured.
+ */
+
+/* ---------- Overview ---------- */
+
+.fides-ds.fides-uc-pilot .hidden {
+  display: none !important;
+}
+
+.fides-ds .fides-uc-pilot__page {
+  padding-block: var(--fides-ds-catalog-intro-padding) var(--fides-ds-space-8);
+}
+
+/* A shared page header (.fides-ph) owns the space above and below itself. */
+.fides-ds .fides-uc-pilot__page:has(> .fides-ph) {
+  padding-top: 0;
+}
+
+/* Compact toolbar (Paper 16.1): title row, intro, one search row, one filter row. */
+.fides-ds .fides-uc-pilot__intro:where(:not(.fides-ph)) {
+  display: grid;
+  gap: var(--fides-ds-space-3);
+  padding-bottom: 20px;
+}
+
+.fides-ds .fides-uc-pilot__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-5);
+}
+
+.fides-ds .fides-uc-pilot__title-row h1 {
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-pilot__add {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* In a shared page header the action may exceed the H1 line box (touch target) without adding height to the row. */
+.fides-ds .fides-ph .fides-uc-pilot__title-row > .fides-uc-pilot__add {
+  margin-block: calc((var(--fides-ph-title-compact-leading) - var(--fides-ds-touch-target)) / 2);
+}
+
+.fides-ds .fides-uc-pilot__lead:where(:not(.fides-ph__intro)) {
+  color: var(--fides-ds-body);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.fides-ds .fides-uc-pilot__controls {
+  display: grid;
+  gap: var(--fides-ds-space-3);
+  padding-bottom: var(--fides-ds-space-4);
+}
+
+/* Search (Paper 19.1): visible label, one field, explicit Search button. */
+.fides-ds .fides-uc-pilot__search-row {
+  display: grid;
+  gap: var(--fides-ds-space-1);
+  margin: 0;
+}
+
+.fides-ds .fides-uc-pilot__search-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--fides-ds-space-4);
+}
+
+.fides-ds .fides-uc-pilot__search-label {
+  color: var(--fides-ds-ink);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.fides-ds .fides-uc-pilot__search-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-3);
+}
+
+.fides-ds .fides-uc-pilot__search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-pilot__search-input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 52px 10px 48px;
+  border: 1px solid var(--fides-ds-field);
+  border-radius: 0;
+  background: var(--fides-ds-ground);
+  box-shadow: none;
+  color: var(--fides-ds-ink);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Blocksy's input:is([type=search]):focus outranks the rule above. */
+.fides-ds .fides-uc-pilot__search-input:focus {
+  background: var(--fides-ds-ground);
+  color: var(--fides-ds-ink);
+}
+
+.fides-ds .fides-uc-pilot__search-input::placeholder {
+  color: var(--fides-ds-muted);
+  opacity: 1;
+}
+
+.fides-ds .fides-uc-pilot__search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.fides-ds .fides-uc-pilot__search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  display: flex;
+  transform: translateY(-50%);
+  color: var(--fides-ds-ink);
+  pointer-events: none;
+}
+
+.fides-ds .fides-uc-pilot__search-clear {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: var(--fides-ds-ink);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.fides-ds .fides-uc-pilot__search-clear:focus-visible {
+  outline-offset: -3px;
+}
+
+.fides-ds .fides-uc-pilot__search-submit {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+/* 44px target that overlaps the label row instead of growing it. */
+.fides-ds .fides-uc-pilot__ask {
+  gap: var(--fides-ds-space-1);
+  min-height: 44px;
+  margin-block: -11px;
+  font-size: 14px;
+  line-height: 22px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fides-ds .fides-uc-pilot__ask:hover {
+  text-decoration: underline;
+}
+
+/* Filter row (Paper 19.7): Theme · Sector · Country · More filters. */
+.fides-ds .fides-uc-pilot__filters-toggle,
+.fides-ds .fides-uc-pilot__panel-head,
+.fides-ds .fides-uc-pilot__panel-actions {
+  display: none;
+}
+
+.fides-ds .fides-uc-pilot__filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--fides-ds-space-3);
+}
+
+.fides-ds .fides-uc-pilot__popover .fides-ds-popover__label::after {
+  content: " ·";
+  color: var(--fides-ds-muted);
+  font-weight: 400;
+}
+
+/*
+ * Issuers, relying parties and credential types: a long list name or chosen
+ * value wraps onto a second line inside the field. The field grows with the
+ * text and stretches to the height of the tallest field in the same row.
+ * Wallet and organization bars keep the compact one-line field.
+ */
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__popover,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__popover,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__popover {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__popover > .fides-ds-popover__toggle,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__popover > .fides-ds-popover__toggle,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__popover > .fides-ds-popover__toggle {
+  display: block;
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  text-align: left;
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__popover .fides-ds-popover__label,
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__popover .fides-ds-popover__value,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__popover .fides-ds-popover__label,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__popover .fides-ds-popover__value,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__popover .fides-ds-popover__label,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__popover .fides-ds-popover__value {
+  display: inline;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__popover .fides-ds-popover__chevron,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__popover .fides-ds-popover__chevron,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__popover .fides-ds-popover__chevron {
+  float: right;
+  margin-left: var(--fides-ds-space-2);
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__filter-row > .fides-uc-pilot__more-toggle,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__filter-row > .fides-uc-pilot__more-toggle,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__filter-row > .fides-uc-pilot__more-toggle {
+  align-self: stretch;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fides-ds .fides-uc-pilot__popover.has-active .fides-ds-popover__toggle {
+  border-color: var(--fides-ds-link);
+  box-shadow: inset 0 0 0 1px var(--fides-ds-link);
+}
+
+.fides-ds .fides-uc-pilot__more-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--fides-ds-space-2);
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--fides-ds-field);
+  border-radius: 0;
+  background: var(--fides-ds-ground);
+  color: var(--fides-ds-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.fides-ds .fides-uc-pilot__more-toggle:hover,
+.fides-ds .fides-uc-pilot__more-toggle[aria-expanded="true"] {
+  border-color: var(--fides-ds-link);
+  background: var(--fides-ds-ground);
+  color: var(--fides-ds-ink);
+}
+
+.fides-ds .fides-uc-pilot__more-toggle.has-active {
+  border-color: var(--fides-ds-link);
+  box-shadow: inset 0 0 0 1px var(--fides-ds-link);
+}
+
+.fides-ds .fides-uc-pilot__more-icon {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.fides-ds .fides-uc-pilot__more-toggle[aria-expanded="true"] .fides-uc-pilot__more-icon,
+.fides-ds .fides-uc-pilot__technical-toggle[aria-expanded="true"] .fides-uc-pilot__technical-icon {
+  transform: rotate(180deg);
+}
+
+.fides-ds .fides-uc-pilot__badge,
+.fides-ds .fides-uc-pilot__filters-toggle .fides-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--fides-ds-link);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.fides-ds .fides-uc-pilot__badge[hidden] {
+  display: none;
+}
+
+/* More filters (shared pattern, Paper 20.45): white in-flow panel under the
+   primary row. Extra lists side by side, checkbox groups on their own line,
+   then the closed Technical filters row with its lists below. */
+.fides-ds .fides-uc-pilot__more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fides-ds-space-4);
+  margin-top: var(--fides-ds-space-3);
+  padding: var(--fides-ds-space-4) var(--fides-ds-space-4) var(--fides-ds-space-5);
+  border-top: 2px solid var(--fides-ds-link);
+  border-bottom: 1px solid var(--fides-ds-line);
+  background: var(--fides-ds-ground);
+}
+
+.fides-ds .fides-uc-pilot__more[hidden] {
+  display: none;
+}
+
+.fides-ds .fides-uc-pilot__more-head {
+  display: flex;
+  align-items: center;
+  gap: 0 var(--fides-ds-space-4);
+  margin-block: calc(-1 * var(--fides-ds-space-2));
+}
+
+.fides-ds .fides-uc-pilot__more-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.fides-ds .fides-uc-pilot__more-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  margin-right: calc(-1 * var(--fides-ds-space-3));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fides-ds-ink);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* Lists side by side at the reference width; checkbox groups and the
+   Technical filters row each take a full line below them. */
+.fides-ds .fides-uc-pilot__more-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fides-ds-space-4) var(--fides-ds-space-5);
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__more-grid,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__more-grid,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__more-grid {
+  align-items: stretch;
+}
+
+.fides-ds .fides-uc-pilot__more-grid > .fides-uc-pilot__popover,
+.fides-ds .fides-uc-pilot__technical-grid > .fides-uc-pilot__popover {
+  flex: 0 1 300px;
+  min-width: min(100%, 240px);
+}
+
+.fides-ds .fides-uc-pilot__more-grid > .fides-uc-pilot__more-field,
+.fides-ds .fides-uc-pilot__more-grid > .fides-uc-pilot__technical-toggle {
+  flex: 1 0 100%;
+}
+
+.fides-ds .fides-uc-pilot__more-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--fides-ds-space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fides-ds .fides-uc-pilot__more-label {
+  margin: 0;
+  padding: 0;
+  color: var(--fides-ds-ink);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.fides-ds .fides-uc-pilot__inline-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--fides-ds-space-5);
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-pilot__inline-options .fides-ds-option {
+  gap: var(--fides-ds-space-2);
+  padding-inline: 0;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-pilot__inline-options .fides-ds-option:hover {
+  background: none;
+}
+
+.fides-ds .fides-uc-pilot__inline-options .fides-ds-option__label {
+  flex: 0 1 auto;
+}
+
+/* Technical filters: a closed disclosure row with a short field summary and
+   the chevron at the far end; the row stays in place when it opens. */
+.fides-ds .fides-uc-pilot__technical-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--fides-ds-space-1) var(--fides-ds-space-4);
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--fides-ds-space-2) 0;
+  border: 0;
+  border-top: 1px solid var(--fides-ds-line);
+  background: none;
+  color: var(--fides-ds-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.fides-ds .fides-uc-pilot__technical-toggle:hover {
+  background: none;
+  color: var(--fides-ds-link);
+}
+
+.fides-ds .fides-uc-pilot__technical-toggle:focus-visible {
+  outline: 3px solid var(--fides-ds-link);
+  outline-offset: 2px;
+}
+
+.fides-ds .fides-uc-pilot__technical-title {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--fides-ds-space-2);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fides-ds .fides-uc-pilot__technical-names {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fides-ds .fides-uc-pilot__technical-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* Technical lists below a light line, at the same width as the other lists. */
+.fides-ds .fides-uc-pilot__technical-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fides-ds-space-4) var(--fides-ds-space-5);
+  margin-top: calc(-1 * var(--fides-ds-space-4));
+  padding-top: var(--fides-ds-space-4);
+  border-top: 1px solid var(--fides-ds-line);
+}
+
+.fides-ds.fides-issuer-pilot .fides-uc-pilot__technical-grid,
+.fides-ds.fides-rp-pilot .fides-uc-pilot__technical-grid,
+.fides-ds.fides-credential-pilot .fides-uc-pilot__technical-grid {
+  align-items: stretch;
+}
+
+.fides-ds .fides-uc-pilot__technical-grid[hidden] {
+  display: none;
+}
+
+/* Active filters: removable chips plus Clear filters. */
+.fides-ds .fides-uc-pilot__active:empty {
+  display: none;
+}
+
+.fides-ds .fides-uc-pilot__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-3);
+}
+
+.fides-ds .fides-uc-pilot__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fides-ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds .fides-uc-pilot__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fides-ds-space-1);
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--fides-ds-soft-line);
+  border-radius: 0;
+  background: var(--fides-ds-soft);
+  color: var(--fides-ds-ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.fides-ds .fides-uc-pilot__pill:hover {
+  border-color: var(--fides-ds-link);
+  background: var(--fides-ds-soft);
+  color: var(--fides-ds-ink);
+}
+
+.fides-ds .fides-uc-pilot__clear {
+  font-size: 14px;
+}
+
+/* Result bar: count and sort. The count is visually hidden (still a heading)
+   while More filters shows it in its own header. */
+.fides-ds .fides-uc-pilot__results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-4);
+  border-top: 1px solid var(--fides-ds-ink);
+  border-bottom: 1px solid var(--fides-ds-line);
+}
+
+.fides-ds .fides-uc-pilot__count {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.fides-ds .fides-uc-pilot__count:focus {
+  outline: none;
+}
+
+.fides-ds .fides-uc-pilot__count:focus-visible {
+  outline: 3px solid var(--fides-ds-link);
+  outline-offset: 3px;
+}
+
+.fides-ds .fides-uc-pilot__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--fides-ds-space-3);
+  margin: 0 0 0 auto;
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.fides-ds .fides-uc-pilot__select {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 40px 8px 12px;
+  border: 1px solid var(--fides-ds-field);
+  border-radius: 0;
+  background: var(--fides-ds-ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230e0e0e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--fides-ds-ink);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: none;
+}
+
+.fides-ds .fides-uc-pilot__sort-select {
+  width: auto;
+  min-width: 160px;
+}
+
+.fides-ds .fides-uc-pilot__list {
+  margin: 0;
+  padding: 0;
+}
+
+.fides-ds .fides-uc-pilot__list > li {
+  margin: 0;
+}
+
+/* Empty, loading and error states (Paper 19.2, 19.3, 19.5). */
+.fides-ds .fides-uc-pilot__empty,
+.fides-ds .fides-uc-pilot__load-status.is-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--fides-ds-space-3);
+  padding: var(--fides-ds-space-7) 0;
+  border-bottom: 1px solid var(--fides-ds-line);
+  color: var(--fides-ds-body);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.fides-ds .fides-uc-pilot__state-title {
+  color: var(--fides-ds-ink);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fides-ds .fides-uc-pilot__state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-3);
+  padding-top: var(--fides-ds-space-2);
+}
+
+.fides-ds .fides-uc-pilot__load-status {
+  padding-block: var(--fides-ds-space-4);
+}
+
+.fides-ds .fides-uc-pilot__load-status.is-error {
+  border-top: 3px solid var(--fides-ds-error);
+  padding-inline: var(--fides-ds-gutter);
+}
+
+.fides-ds .fides-uc-pilot__loading {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--fides-ds-space-6) var(--fides-ds-gutter);
+}
+
+.fides-ds .fides-uc-pilot__skeleton-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--fides-ds-space-5);
+  padding: var(--fides-ds-catalog-row-padding) var(--fides-ds-space-3);
+  border-bottom: 1px solid var(--fides-ds-line);
+}
+
+.fides-ds .fides-uc-pilot__skeleton-media,
+.fides-ds .fides-uc-pilot__skeleton-lines > span {
+  display: block;
+  background: #eef0f3;
+}
+
+.fides-ds .fides-uc-pilot__skeleton-media {
+  height: 112px;
+}
+
+.fides-ds .fides-uc-pilot__skeleton-lines {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.fides-ds .fides-uc-pilot__skeleton-lines > span {
+  height: 16px;
+}
+
+.fides-ds .fides-uc-pilot__skeleton-lines > span:first-child {
+  width: 70%;
+  height: 24px;
+}
+
+.fides-ds .fides-uc-pilot__skeleton-lines > span:last-child {
+  width: 45%;
+}
+
+.fides-ds .fides-uc-pilot__footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-4) var(--fides-ds-space-6);
+  padding-top: var(--fides-ds-space-6);
+}
+
+.fides-ds .fides-uc-pilot__closing {
+  flex: 1 1 320px;
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Own row under the closing text: "Page X of Y" on the left edge, the page
+   actions on the right. */
+.fides-ds.fides-uc-pilot .fides-uc-pilot__footer-row .fides-catalog-pagination {
+  flex: 1 0 100%;
+  padding-top: 0;
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-4);
+  margin: 0;
+  padding-top: var(--fides-ds-space-6);
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination__meta {
+  margin: 0;
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination__nav,
+.fides-ds.fides-uc-pilot .fides-catalog-pagination__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--fides-ds-line);
+  border-radius: 0;
+  background: var(--fides-ds-ground);
+  color: var(--fides-ds-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination a:hover {
+  border-color: var(--fides-ds-ink);
+  color: var(--fides-ds-ink);
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination a[aria-current="page"] {
+  border-color: var(--fides-ds-brand);
+  background: var(--fides-ds-brand);
+  color: #ffffff;
+}
+
+.fides-ds.fides-uc-pilot .fides-catalog-pagination [aria-disabled="true"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--fides-ds-line);
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+@media (max-width: 599px) {
+  .fides-ds.fides-uc-pilot .fides-catalog-pagination__pages {
+    display: none;
+  }
+}
+
+/* Compact (Paper 19.4 M): one Filters dialog with temporary choices. */
+@media (max-width: 599px) {
+  .fides-ds .fides-uc-pilot__search-line {
+    flex-wrap: nowrap;
+    gap: var(--fides-ds-space-2);
+  }
+  .fides-ds .fides-uc-pilot__search {
+    flex: 1 1 auto;
+  }
+  .fides-ds .fides-uc-pilot__search-input {
+    padding-left: 40px;
+  }
+  .fides-ds .fides-uc-pilot__search-icon {
+    left: 12px;
+  }
+  .fides-ds .fides-uc-pilot__search-submit {
+    padding-inline: var(--fides-ds-space-4);
+  }
+  .fides-ds .fides-uc-pilot__controls {
+    gap: var(--fides-ds-space-2);
+    padding-bottom: var(--fides-ds-space-3);
+  }
+  .fides-ds .fides-uc-pilot__filters-toggle {
+    display: inline-flex;
+    justify-content: center;
+    gap: var(--fides-ds-space-2);
+    min-height: 44px;
+    padding: 8px var(--fides-ds-space-4);
+  }
+  .fides-ds .fides-uc-pilot__filter-panel {
+    display: none;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel.is-open {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fides-ds-space-4);
+    padding: var(--fides-ds-space-2) var(--fides-ds-space-2) var(--fides-ds-space-2) var(--fides-ds-gutter);
+    border-bottom: 1px solid var(--fides-ds-line);
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds .fides-uc-pilot__panel-title {
+    color: var(--fides-ds-ink);
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .fides-ds .fides-uc-pilot__panel-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fides-ds-ink);
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .fides-ds .fides-uc-pilot__filter-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--fides-ds-space-4) var(--fides-ds-gutter) 0;
+  }
+  .fides-ds .fides-uc-pilot__more-toggle,
+  .fides-ds .fides-uc-pilot__more-close {
+    display: none;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more,
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more[hidden] {
+    display: grid;
+    margin: 0;
+    padding: var(--fides-ds-space-4) var(--fides-ds-gutter);
+    border-top: 0;
+    box-shadow: none;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-ds-popover__panel {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-top: var(--fides-ds-space-1);
+    overflow: visible;
+    overscroll-behavior: auto;
+    border-color: var(--fides-ds-line);
+    box-shadow: none;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--fides-ds-space-3);
+    margin-top: auto;
+    padding: var(--fides-ds-space-3) var(--fides-ds-gutter) calc(var(--fides-ds-space-3) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--fides-ds-line);
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds .fides-uc-pilot__panel-actions .fides-ds-button {
+    justify-content: center;
+  }
+  .fides-ds .fides-uc-pilot__results-bar {
+    gap: var(--fides-ds-space-2) var(--fides-ds-space-3);
+    padding-block: var(--fides-ds-space-2);
+  }
+  /* Filters and Sort share one row; the count (not focusable) sits under them, above the results. */
+  .fides-ds .fides-uc-pilot__count {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .fides-ds .fides-uc-pilot__sort {
+    gap: var(--fides-ds-space-2);
+  }
+  .fides-ds .fides-uc-pilot__sort-select {
+    min-width: 0;
+    padding-right: 32px;
+    background-position: right 10px center;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more-grid > .fides-uc-pilot__popover {
+    flex-basis: auto;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more-grid > * {
+    flex: 0 0 auto;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__more-field,
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__inline-options {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__technical-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--fides-ds-space-3);
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__technical-names {
+    grid-column: 1;
+    white-space: normal;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__technical-icon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__technical-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fides-ds .fides-uc-pilot__filter-panel .fides-uc-pilot__technical-grid > .fides-uc-pilot__popover {
+    flex-basis: auto;
+    min-width: 0;
+  }
+  .fides-ds .fides-uc-pilot__skeleton-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html.fides-uc-pilot-panel-open {
+  overflow: hidden;
+}
+
+/* ---------- Detail ---------- */
+
+/* Desktop (≥1100px): 800px text column, 64px gap, 480px side column on the
+   1344px page width (Paper 18.1). Below that one column in reading order:
+   hero, sections, overview, journey, organisations, ecosystem, technical,
+   tags, media, update. */
+
+.fides-ds.fides-uc-detail {
+  padding-block: var(--fides-ds-space-5) 0;
+}
+
+/* A detail page whose top row is the shared page header owns its start spacing (24px / 32px). */
+.fides-ds.fides-uc-detail:has(.fides-ds-detail-top--header) {
+  padding-top: 0;
+}
+
+.fides-ds .fides-uc-detail__hero {
+  display: grid;
+  gap: var(--fides-ds-space-6);
+  align-items: start;
+  padding-bottom: var(--fides-ds-space-7);
+}
+
+.fides-ds .fides-uc-detail__intro {
+  display: grid;
+  gap: var(--fides-ds-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-detail__title {
+  max-width: 800px;
+}
+
+.fides-ds .fides-uc-detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-4);
+  list-style: none;
+}
+
+.fides-ds a.fides-uc-detail__award {
+  color: var(--fides-ds-ink);
+  text-decoration: none;
+}
+
+.fides-ds a.fides-uc-detail__award:hover {
+  border-color: var(--fides-ds-link);
+  color: var(--fides-ds-link);
+}
+
+.fides-ds .fides-uc-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-2) var(--fides-ds-space-6);
+  padding-top: var(--fides-ds-space-2);
+}
+
+.fides-ds .fides-uc-detail__media {
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--fides-ds-line);
+  background: var(--fides-ds-ground);
+}
+
+.fides-ds .fides-uc-detail__visual {
+  display: grid;
+  gap: var(--fides-ds-space-2);
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-detail__visual .fides-uc-detail__media {
+  width: 100%;
+}
+
+.fides-ds .fides-uc-detail__original {
+  min-height: 44px;
+}
+
+.fides-ds .fides-uc-detail__media .fides-ds-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.fides-ds .fides-uc-detail__sections {
+  margin: 0 calc(-1 * var(--fides-ds-gutter)) var(--fides-ds-space-7);
+  padding-inline: var(--fides-ds-gutter);
+}
+
+.fides-ds .fides-uc-detail__body {
+  --fides-uc-detail-gap: var(--fides-ds-space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fides-uc-detail-gap);
+}
+
+.fides-ds .fides-uc-detail__main,
+.fides-ds .fides-uc-detail__aside {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.fides-ds .fides-uc-detail__main {
+  gap: var(--fides-ds-space-8);
+}
+
+.fides-ds .fides-uc-detail__section,
+.fides-ds .fides-uc-detail__panel,
+.fides-ds .fides-uc-ecosystem,
+.fides-ds .fides-uc-ecosystem__group,
+.fides-ds .fides-uc-detail__band,
+.fides-ds .fides-uc-detail__update {
+  scroll-margin-top: 80px;
+}
+
+.fides-ds .fides-uc-detail__section {
+  display: grid;
+  gap: var(--fides-ds-space-5);
+}
+
+.fides-ds .fides-uc-detail__count,
+.fides-ds .fides-uc-ecosystem__count {
+  color: var(--fides-ds-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Organisations involved (blue rule, plain list of links). */
+.fides-ds .fides-uc-detail__orgs {
+  border-top-color: var(--fides-ds-brand);
+}
+
+.fides-ds .fides-uc-detail__orgs .fides-uc-relations__item:first-child {
+  border-top: 0;
+}
+
+/* Connected ecosystem summary card (side column on desktop only). */
+.fides-ds .fides-uc-ecosystem-summary {
+  display: none;
+  gap: var(--fides-ds-space-3);
+  padding: var(--fides-ds-space-5);
+  background: var(--fides-ds-soft);
+  border: 1px solid var(--fides-ds-soft-line);
+}
+
+/* Inside the light-blue side column the summary is a section, not a second framed surface. */
+.fides-ds .fides-ds-context > .fides-uc-ecosystem-summary {
+  padding-inline: 0;
+  padding-bottom: 0;
+  border-inline: 0;
+  border-bottom: 0;
+  background: none;
+}
+
+.fides-ds .fides-uc-ecosystem-summary__intro {
+  color: var(--fides-ds-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-ecosystem-summary__roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fides-ds-space-3) var(--fides-ds-space-5);
+}
+
+.fides-ds .fides-uc-ecosystem-summary__role {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.fides-ds .fides-uc-ecosystem-summary__role dt {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.fides-ds .fides-uc-ecosystem-summary__role dd {
+  margin: 0;
+  color: var(--fides-ds-link);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fides-ds .fides-uc-ecosystem-summary__link {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-detail__themes {
+  margin-bottom: var(--fides-ds-space-3);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-detail__themes-label {
+  color: var(--fides-ds-muted);
+}
+
+/* Connected ecosystem: full section. */
+.fides-ds .fides-uc-ecosystem {
+  padding-top: var(--fides-ds-space-6);
+  border-top: 1px solid var(--fides-ds-line);
+}
+
+.fides-ds .fides-uc-ecosystem__head {
+  display: grid;
+  gap: var(--fides-ds-space-2);
+  padding-bottom: var(--fides-ds-space-5);
+}
+
+.fides-ds .fides-uc-ecosystem__intro {
+  color: var(--fides-ds-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.fides-ds .fides-uc-ecosystem__groups {
+  display: grid;
+  gap: 0 var(--fides-ds-space-6);
+}
+
+.fides-ds .fides-uc-ecosystem__group {
+  min-width: 0;
+  padding-block: var(--fides-ds-space-4);
+  border-top: 1px solid var(--fides-ds-line);
+}
+
+.fides-ds .fides-uc-ecosystem__role {
+  margin-bottom: var(--fides-ds-space-1);
+  color: var(--fides-ds-ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Narrow screens: each role is its own light-blue module, 8px apart. */
+.fides-ds .fides-uc-ecosystem__groups:has(> .is-collapsible) {
+  row-gap: var(--fides-ds-space-2);
+}
+
+.fides-ds .fides-uc-ecosystem .fides-uc-relations__item:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 700px) {
+  .fides-ds .fides-uc-ecosystem--compact .fides-uc-ecosystem__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .fides-ds .fides-uc-ecosystem--wide .fides-uc-relations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--fides-ds-space-6);
+  }
+  .fides-ds .fides-uc-ecosystem--wide .fides-uc-relations__item:nth-child(-n + 2) {
+    border-top: 0;
+  }
+}
+
+.fides-ds .fides-uc-relations__item {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--fides-ds-space-2) 0;
+  border-top: 1px solid var(--fides-ds-line);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--fides-ds-ink);
+  overflow-wrap: anywhere;
+}
+
+.fides-ds .fides-uc-relations__source {
+  color: var(--fides-ds-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+.fides-ds .fides-uc-relations__identifier {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 var(--fides-ds-space-1);
+  background: var(--fides-ds-soft);
+  color: var(--fides-ds-body);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+/* Media band with the shared gallery; its height follows the content (DS1.4). */
+.fides-ds .fides-uc-detail__band {
+  display: grid;
+  gap: var(--fides-ds-space-5);
+  margin-inline: calc(-1 * var(--fides-ds-gutter));
+  padding: var(--fides-ds-space-5) var(--fides-ds-gutter);
+}
+
+.fides-ds .fides-uc-detail__band-text {
+  display: grid;
+  gap: var(--fides-ds-space-2);
+  align-content: start;
+}
+
+.fides-ds .fides-uc-detail__band-count {
+  color: #d6d6d6;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-detail__band .fides-ds-gallery__caption {
+  color: #d6d6d6;
+}
+
+.fides-ds .fides-uc-detail__band .fides-ds-gallery__thumb {
+  color: #ffffff;
+}
+
+/* Explore further: up to three similar use cases above the update bar. */
+.fides-ds .fides-uc-detail__related {
+  display: grid;
+  gap: var(--fides-ds-space-5);
+}
+
+.fides-ds .fides-uc-detail__related-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--fides-ds-space-4);
+}
+
+.fides-ds .fides-uc-detail__related .fides-ds-cards {
+  margin: 0;
+  padding: 0;
+}
+
+.fides-ds .fides-uc-detail__related .fides-ds-cards > li {
+  display: grid;
+  margin: 0;
+}
+
+/* At most three equal columns over the full width, never a fourth empty one. */
+.fides-ds .fides-uc-detail__related .fides-uc-detail__related-cards {
+  grid-template-columns: repeat(auto-fit, minmax(max(240px, calc((100% - 2 * var(--fides-ds-space-6)) / 3)), 1fr));
+}
+
+/* Equal-height tiles; the call to action sits on the bottom edge. */
+.fides-ds .fides-uc-detail__related .fides-ds-card {
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+
+.fides-ds .fides-uc-detail__related .fides-ds-card__title {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+/* Update bar: last block before the footer. */
+.fides-ds .fides-uc-detail__update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fides-ds-space-4) var(--fides-ds-space-6);
+  margin-bottom: var(--fides-ds-space-8);
+  padding-top: var(--fides-ds-space-5);
+  border-top: 1px solid var(--fides-ds-detail-divider);
+}
+
+.fides-ds .fides-uc-detail__update > div {
+  display: grid;
+  gap: var(--fides-ds-space-1);
+}
+
+.fides-ds .fides-uc-detail__update h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.fides-ds .fides-uc-detail__band + .fides-uc-detail__update {
+  border-top: 0;
+}
+
+.fides-ds .fides-uc-detail__missing {
+  display: grid;
+  gap: var(--fides-ds-space-4);
+  padding-block: var(--fides-ds-space-8);
+}
+
+/* Narrow and medium: one column; the side column's blocks join the flow. */
+@media (max-width: 1099px) {
+  .fides-ds .fides-uc-detail__aside {
+    display: contents;
+  }
+  .fides-ds .fides-uc-detail__main { order: 1; }
+  .fides-ds .fides-uc-detail__orgs { order: 2; }
+  .fides-ds .fides-uc-ecosystem { order: 3; }
+  .fides-ds .fides-uc-detail__technical { order: 4; }
+  .fides-ds .fides-uc-detail__tags { order: 5; }
+  .fides-ds .fides-uc-detail__band { order: 6; }
+  .fides-ds .fides-uc-detail__related { order: 7; }
+  .fides-ds .fides-uc-detail__update { order: 8; }
+
+  .fides-ds .fides-uc-ecosystem {
+    padding-top: var(--fides-ds-space-5);
+    border-top: 1px solid var(--fides-ds-detail-divider);
+  }
+}
+
+@media (max-width: 599px) {
+  .fides-ds .fides-uc-detail__hero {
+    gap: var(--fides-ds-space-5);
+    padding-bottom: var(--fides-ds-space-5);
+  }
+  .fides-ds .fides-uc-detail__sections {
+    margin-bottom: var(--fides-ds-space-6);
+  }
+  .fides-ds .fides-uc-detail__body {
+    --fides-uc-detail-gap: var(--fides-ds-space-7);
+  }
+  .fides-ds .fides-uc-detail__main {
+    gap: var(--fides-ds-space-7);
+  }
+  .fides-ds .fides-uc-detail__actions .fides-ds-button {
+    width: 100%;
+  }
+  .fides-ds .fides-uc-detail__update .fides-ds-button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* Hero (Paper 1440): text 792 and image 520 with a 32 gap; the body keeps 800 / 64 / 480. */
+  .fides-ds .fides-uc-detail__hero {
+    grid-template-columns: minmax(0, 792fr) minmax(0, 520fr);
+    column-gap: 32px;
+  }
+  .fides-ds .fides-uc-detail__hero--no-media {
+    grid-template-columns: minmax(0, 800px);
+  }
+  .fides-ds .fides-uc-detail__sections {
+    position: sticky;
+    top: var(--wp-admin--admin-bar--height, 0px);
+    z-index: 5;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .fides-ds .fides-uc-detail__sections ul {
+    align-items: center;
+  }
+  .fides-ds .fides-uc-detail__sections-update {
+    margin-left: auto;
+  }
+  .fides-ds .fides-uc-detail__sections-update a {
+    gap: var(--fides-ds-space-2);
+    color: var(--fides-ds-link);
+  }
+  .fides-ds .fides-uc-detail__body {
+    grid-template-columns: minmax(0, 800px) minmax(0, 480px);
+    justify-content: space-between;
+    column-gap: 64px;
+    row-gap: var(--fides-ds-space-8);
+  }
+  .fides-ds .fides-uc-ecosystem,
+  .fides-ds .fides-uc-detail__band,
+  .fides-ds .fides-uc-detail__related,
+  .fides-ds .fides-uc-detail__update {
+    grid-column: 1 / -1;
+  }
+  .fides-ds .fides-uc-ecosystem-summary {
+    display: grid;
+  }
+  .fides-ds .fides-uc-ecosystem--compact .fides-uc-ecosystem__groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fides-ds .fides-uc-ecosystem--wide .fides-uc-ecosystem__group {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: var(--fides-ds-space-6);
+  }
+  .fides-ds .fides-uc-ecosystem--wide .fides-uc-relations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fides-ds .fides-uc-ecosystem--wide .fides-uc-relations__item:nth-child(-n + 3) {
+    border-top: 0;
+  }
+  .fides-ds .fides-uc-detail__band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 800px);
+    gap: var(--fides-ds-space-6);
+    margin-inline: 0;
+    padding: var(--fides-ds-space-6) var(--fides-ds-space-7);
+  }
+}
+
+/* ---------- Featured slot ---------- */
+
+.fides-ds.fides-uc-featured {
+  background: transparent;
+  container-type: inline-size;
+}
+
+/* One coherent block (Paper 25.7 · 02): image, then a light-blue body with title, availability and action. */
+.fides-ds.fides-uc-featured .fides-ds-card--feature {
+  gap: 0;
+  background: var(--fides-ds-soft);
+  transition: background-color 120ms ease;
+}
+
+.fides-ds.fides-uc-featured .fides-ds-card--feature:hover {
+  background: #e3eefd;
+}
+
+.fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__body {
+  justify-content: center;
+  gap: var(--fides-ds-space-2);
+  padding: var(--fides-ds-space-5);
+}
+
+.fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__title {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__cta {
+  margin-top: var(--fides-ds-space-2);
+  padding-top: 0;
+}
+
+.fides-ds.fides-uc-featured .fides-ds-card:has(.fides-ds-card__link:focus-visible) {
+  outline: 2px solid var(--fides-ds-link);
+  outline-offset: 0;
+}
+
+/* Wide containers (tablet and below the hero, admin preview): image left, text right. */
+@container (min-width: 640px) {
+  .fides-ds.fides-uc-featured .fides-ds-card--feature {
+    grid-template-columns: minmax(200px, 34%) 1fr;
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__media {
+    aspect-ratio: auto;
+    min-height: 200px;
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+
+/* ---------- Homepage hero on narrow screens (Paper 25.13) ----------
+   The hero column carries the class fides-uc-hero. Blue kicker with air above the
+   title, two 20px ink paragraphs, a full-width primary button and an ink secondary
+   link; the featured card shows its status line above the title. */
+@media (max-width: 599px) {
+  .fides-ds .fides-uc-hero .fides-ds-kicker {
+    margin-bottom: var(--fides-ds-space-4);
+    color: var(--fides-ds-link);
+  }
+
+  .fides-ds .fides-uc-hero p:not(.fides-ds-kicker) {
+    margin-top: var(--fides-ds-space-5);
+    color: var(--fides-ds-ink);
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .fides-ds .fides-uc-hero .fides-uc-fragment__actions {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: var(--fides-ds-space-3) !important;
+  }
+
+  .fides-ds .fides-uc-hero .fides-uc-fragment__actions .fides-ds-button {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .fides-ds .fides-uc-hero .fides-uc-fragment__actions .fides-ds-action-link {
+    align-self: flex-start;
+    color: var(--fides-ds-ink);
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__topline {
+    order: 0;
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__meta {
+    order: 1;
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__title {
+    order: 2;
+  }
+
+  .fides-ds.fides-uc-featured .fides-ds-card--feature .fides-ds-card__cta {
+    order: 3;
+  }
+}
+
+/* ---------- Overview contribute band ---------- */
+
+.fides-ds.fides-uc-contribute {
+  padding-block: var(--fides-ds-space-6);
+}
+
+.fides-ds .fides-uc-contribute__inner {
+  display: grid;
+  gap: 20px;
+}
+
+.fides-ds .fides-uc-contribute__intro,
+.fides-ds .fides-uc-contribute__steps {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  justify-items: start;
+}
+
+.fides-ds .fides-uc-contribute .fides-ds-kicker {
+  color: #ffffff;
+}
+
+.fides-ds .fides-uc-contribute__title {
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.04em;
+}
+
+.fides-ds .fides-uc-contribute p {
+  max-width: 500px;
+  margin: 0;
+}
+
+.fides-ds .fides-uc-contribute__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fides-ds-space-3) var(--fides-ds-space-4);
+}
+
+.fides-ds .fides-uc-contribute__link,
+.fides-ds .fides-uc-contribute__sources a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fides-ds .fides-uc-contribute__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fides-ds .fides-uc-contribute .fides-uc-contribute__note,
+.fides-ds .fides-uc-contribute .fides-uc-contribute__sources {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fides-ds .fides-uc-contribute .fides-uc-contribute__note {
+  color: #c8c8c8;
+}
+
+.fides-ds .fides-uc-contribute :is(.fides-ds-button, a):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1100px) {
+  .fides-ds .fides-uc-contribute__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+/* Catalog density review: explicit component sizes, never browser/CSS zoom. */
+.fides-ds.fides-uc-pilot {
+  --fides-ds-catalog-row-padding: 16px;
+}
+.fides-ds.fides-uc-pilot .fides-ds-card--row .fides-ds-card__title {
+  font-size: 20px;
+  line-height: 26px;
+}
+@media (min-width: 1100px) {
+  .fides-ds.fides-uc-pilot {
+    --fides-ds-catalog-title-size: 32px;
+    --fides-ds-catalog-title-leading: 38px;
+  }
+}
+
+/* ---------- Compact desktop (UX review 2026-10-18) ----------
+   Reading text keeps its size; controls, headings and spacing get tighter.
+   Mouse/trackpad desktops get 40 px controls; touch keeps 44 px. */
+
+.fides-ds a.fides-uc-detail__media--video {
+  position: relative;
+  display: block;
+  color: inherit;
+}
+
+.fides-ds a.fides-uc-detail__media--video .fides-ds-card__img {
+  object-fit: cover;
+}
+
+.fides-ds a.fides-uc-detail__media--video:hover .fides-ds-gallery__play {
+  background: var(--fides-ds-link);
+}
+
+/* One section-heading role on the detail page, clearly below the page title. */
+.fides-ds.fides-uc-detail .fides-uc-detail__section .fides-ds-heading-2,
+.fides-ds.fides-uc-detail .fides-uc-ecosystem__head h2,
+.fides-ds.fides-uc-detail .fides-uc-detail__band-text h2,
+.fides-ds.fides-uc-detail .fides-uc-detail__related-head h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+/* About 70 characters per line for running text. */
+.fides-ds.fides-uc-detail .fides-uc-detail__main .fides-ds-prose,
+.fides-ds.fides-uc-detail .fides-uc-detail__main .fides-ds-steps {
+  max-width: 720px;
+}
+
+/* Page screenshots carry little information at thumbnail size on phones. */
+@container fides-ds-cards (max-width: 599px) {
+  .fides-ds.fides-uc-pilot .fides-ds-card--row .fides-ds-card__media {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .fides-ds.fides-uc-pilot {
+    --fides-ds-catalog-title-size: 30px;
+    --fides-ds-catalog-title-leading: 36px;
+  }
+}
+
+@container fides-ds-cards (min-width: 600px) {
+  .fides-ds.fides-uc-pilot .fides-ds-card--row {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .fides-ds.fides-uc-pilot .fides-ds-card--row.fides-ds-card--no-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fides-ds.fides-uc-pilot .fides-ds-card--row .fides-ds-card__media {
+    width: 120px;
+    height: 75px;
+  }
+  .fides-ds.fides-uc-pilot .fides-ds-card--row .fides-ds-card__body {
+    gap: 6px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__intro:where(:not(.fides-ph)) {
+    padding-bottom: var(--fides-ds-space-4);
+  }
+  .fides-ds.fides-uc-detail .fides-uc-detail__hero {
+    padding-bottom: var(--fides-ds-space-5);
+  }
+  .fides-ds.fides-uc-detail .fides-uc-detail__sections {
+    margin-bottom: var(--fides-ds-space-6);
+  }
+  .fides-ds.fides-uc-detail .fides-uc-detail__main {
+    gap: var(--fides-ds-space-6);
+  }
+  .fides-ds.fides-uc-detail .fides-uc-detail__section .fides-ds-heading-2,
+  .fides-ds.fides-uc-detail .fides-uc-ecosystem__head h2,
+  .fides-ds.fides-uc-detail .fides-uc-detail__band-text h2,
+  .fides-ds.fides-uc-detail .fides-uc-detail__related-head h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__search-input {
+    height: 40px;
+    min-height: 40px;
+    padding-block: 7px;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__search-clear {
+    width: 40px;
+    height: 40px;
+  }
+  .fides-ds.fides-uc-pilot .fides-ds-button,
+  .fides-ds.fides-uc-detail .fides-ds-button {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+  .fides-ds.fides-uc-pilot .fides-ds-popover__toggle,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__more-toggle,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__select {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+}
+
+/* Wide screens: search and the four filter lists share one row. */
+@media (min-width: 1200px) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--fides-ds-space-3);
+    align-items: end;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__search-row {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__search-head {
+    justify-content: flex-start;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filters,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel {
+    display: contents;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-row {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(4, max-content);
+    gap: var(--fides-ds-space-2);
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-row > * {
+    max-width: 220px;
+  }
+  .fides-ds.fides-issuer-pilot .fides-uc-pilot__filter-row,
+  .fides-ds.fides-rp-pilot .fides-uc-pilot__filter-row,
+  .fides-ds.fides-credential-pilot .fides-uc-pilot__filter-row {
+    grid-template-columns: repeat(4, fit-content(220px));
+    min-width: 0;
+    max-width: 100%;
+  }
+  .fides-ds.fides-issuer-pilot .fides-uc-pilot__filter-row > *,
+  .fides-ds.fides-rp-pilot .fides-uc-pilot__filter-row > *,
+  .fides-ds.fides-credential-pilot .fides-uc-pilot__filter-row > * {
+    min-width: 0;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__more,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__active {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Review fixes 2026-10-19 */
+
+/* Label and Ask FIDES share one text baseline. */
+.fides-ds .fides-uc-pilot__search-head {
+  align-items: baseline;
+}
+
+/* Sort (Paper 02): "Sort by" plus the plain value and a chevron, no box. */
+/* Blocksy sets a 50px height on selects; keep the 44px target without it. */
+.fides-ds.fides-uc-pilot .fides-uc-pilot__sort-select {
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 22px 0 0;
+  border: 0;
+  background-color: transparent;
+  background-position: right 2px center;
+  color: var(--fides-ds-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Chrome marks a clicked select as :focus-visible, so a box would also show on
+   mouse use; a line under the value keeps the plain-text look. */
+.fides-ds.fides-uc-pilot .fides-uc-pilot__sort-select:focus,
+.fides-ds.fides-uc-pilot .fides-uc-pilot__sort-select:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--fides-ds-link);
+  color: var(--fides-ds-link);
+}
+
+/* Technical filters: own row, from the left edge like the rest of the panel. */
+@media (min-width: 600px) {
+  .fides-ds .fides-uc-pilot__more-grid > .fides-uc-pilot__technical-toggle {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__sort-select {
+    height: 40px;
+    min-height: 40px;
+  }
+}
+
+/* One-row search: the same 12px between every control. */
+@media (min-width: 1200px) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-row {
+    gap: var(--fides-ds-space-3);
+  }
+}
+
+/* Skeleton rows line up with the result rows (see .fides-ds-card--row). */
+.fides-ds .fides-uc-pilot__skeleton-row {
+  margin-inline: calc(-1 * var(--fides-ds-space-3));
+}
+
+/* An open Filters dialog keeps its dialog layout when the window grows past
+   the compact breakpoint: draft choices stay until Apply or Cancel. */
+@media (min-width: 600px) {
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open > * {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fides-ds-space-4);
+    padding: var(--fides-ds-space-2) var(--fides-ds-space-2) var(--fides-ds-space-2) var(--fides-ds-gutter);
+    border-bottom: 1px solid var(--fides-ds-line);
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-title {
+    color: var(--fides-ds-ink);
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fides-ds-ink);
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__filter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+    grid-row: auto;
+    gap: var(--fides-ds-space-3);
+    padding: var(--fides-ds-space-4) var(--fides-ds-gutter) 0;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__filter-row > * {
+    max-width: none;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more-toggle,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more-close {
+    display: none;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more[hidden] {
+    display: grid;
+    margin-block: 0;
+    padding: var(--fides-ds-space-4) var(--fides-ds-gutter);
+    border: 0;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-ds-popover__panel {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-top: var(--fides-ds-space-1);
+    overflow: visible;
+    overscroll-behavior: auto;
+    border-color: var(--fides-ds-line);
+    box-shadow: none;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--fides-ds-space-3);
+    margin-top: auto;
+    padding: var(--fides-ds-space-3) var(--fides-ds-gutter) calc(var(--fides-ds-space-3) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--fides-ds-line);
+    background: var(--fides-ds-ground);
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__panel-actions .fides-ds-button {
+    justify-content: center;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more-grid,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__technical-grid,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more-field,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__inline-options {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__more-grid > *,
+  .fides-ds.fides-uc-pilot .fides-uc-pilot__filter-panel.is-open .fides-uc-pilot__technical-grid > * {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+}
+
+/* Use-case cards (Paper): cover, summary and a three-field strip. Scoped so organization
+   and wallet-connector cards keep the shared logo card. */
+.fides-cx .fides-cx-cards:not(.fides-cx-cards--list) .fides-uc-case {
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.fides-cx .fides-cx-cards:not(.fides-cx-cards--list) .fides-uc-case .fides-cx-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.fides-cx .fides-cx-cards:not(.fides-cx-cards--list) .fides-uc-case__cover {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 176px;
+  border: 0;
+  border-radius: 0;
+  background: #EBF1F8;
+}
+
+.fides-cx .fides-uc-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fides-cx .fides-cx-cards:not(.fides-cx-cards--list) .fides-uc-case__cover .fides-cx-logo-fallback {
+  background: transparent;
+  color: #245482;
+  font-size: 1.75rem;
+}
+
+.fides-cx .fides-cx-cards:not(.fides-cx-cards--list) .fides-uc-case__likes {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #fff;
+  color: #14233D;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fides-cx .fides-uc-case__copy {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  height: 143px;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.fides-uc-case__copy .fides-cx-card__title,
+.fides-uc-case__summary,
+.fides-uc-case__award {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fides-uc-case__copy .fides-cx-card__title {
+  margin: 0;
+  color: #14233D;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+}
+
+.fides-uc-case__copy .fides-cx-card__link {
+  color: #14233D !important;
+}
+
+.fides-uc-case__award {
+  margin: 0;
+  color: #075ABB;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  -webkit-line-clamp: 1;
+}
+
+.fides-uc-case__summary {
+  margin: 0;
+  color: #465C7A;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  -webkit-line-clamp: 3;
+}
+
+.fides-cx .fides-uc-case__facts {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid #DCE5F0;
+  background: #F7F9FC;
+}
+
+.fides-cx .fides-uc-case__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fides-cx .fides-uc-case__fact-label {
+  display: block;
+  margin: 0;
+  color: #465C7A;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.fides-cx .fides-uc-case__fact-value {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  color: #14233D;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.fides-uc-case__flag {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* Beats the design-system reset that zeroes padding on p. */
+.fides-cx .fides-uc-case__view {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid #DCE5F0;
+  color: #0A6EF3;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* List columns are name, country and sector. The editorial bits stay out of that grid. */
+.fides-uc-case .fides-cx-card__provider,
+.fides-uc-case .fides-cx-card__meta {
+  display: none;
+}
+
+.fides-cx .fides-cx-cards--list .fides-uc-case__copy {
+  display: contents;
+}
+
+.fides-cx .fides-cx-cards--list .fides-uc-case__award,
+.fides-cx .fides-cx-cards--list .fides-uc-case__summary,
+.fides-cx .fides-cx-cards--list .fides-uc-case__facts,
+.fides-cx .fides-cx-cards--list .fides-uc-case__view,
+.fides-cx .fides-cx-cards--list .fides-uc-case__likes {
+  display: none;
+}
+
+.fides-cx .fides-cx-cards--list .fides-uc-case .fides-cx-card__title {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.fides-cx .fides-cx-cards--list .fides-uc-case .fides-cx-card__provider,
+.fides-cx .fides-cx-cards--list .fides-uc-case .fides-cx-card__meta {
+  display: block;
+}
+
+/* Two cards per row. The shared shell steps up to three at 774px; use cases stay at two.
+   Paper rows are 14px apart; the two cards in a row stay 12px apart. */
+.fides-cx-overview .fides-cx-cards:not(.fides-cx-cards--list) {
+  gap: 14px 12px;
+}
+
+@container cx-results (min-width: 774px) {
+  .fides-cx-overview .fides-cx-cards:not(.fides-cx-cards--list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 800px) {
+  .fides-uc-detail #similar .fides-cx-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* All three Learn links stay visible and stack below the desktop columns. */
+@media (max-width: 1023.98px) {
+  .fides-cx.fides-uc-detail .fides-cx-learn__list li:nth-child(n + 3),
+  .fides-cx.fides-cx-overview .fides-cx-learn__list li:nth-child(n + 3) {
+    display: list-item;
+  }
+}
+
+.fides-uc-steps {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 800px) {
+  .fides-uc-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fides-uc-steps li {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--cx-line, #d7dde5);
+}
+
+.fides-uc-steps__n {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.fides-uc-awards {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fides-cx-suggest {
+  margin: 28px 0 0;
+}
+
+/* ==========================================================================
+   CX detail page. Headings, prose, media, wallet cards, specs, tabs, hero and
+   actions come from the shared cx-shell.css, like the other catalogs. Only the
+   pieces below are specific to use cases.
+   ========================================================================== */
+.fides-cx.fides-uc-detail .fides-uc-hero__award { margin: 0; color: var(--cx-tab, #0759BA); font-size: 0.9375rem; font-weight: 600; line-height: 1.375rem; }
+.fides-cx.fides-uc-detail .fides-uc-hero__site { color: var(--cx-tab, #0759BA) !important; }
+.fides-cx.fides-uc-detail .fides-uc-hero__site:hover { border-color: var(--cx-tab, #0759BA); }
+.fides-cx.fides-uc-detail .fides-uc-hero__site:focus-visible { outline: 2px solid var(--cx-tab, #0759BA); outline-offset: 2px; }
+
+.fides-cx.fides-uc-detail .fides-uc-journey { overflow-wrap: anywhere; }
+/* Same body text as the Overview: 16/25 in the body colour, lists included. */
+.fides-cx.fides-uc-detail .fides-uc-journey,
+.fides-cx.fides-uc-detail .fides-uc-journey p,
+.fides-cx.fides-uc-detail .fides-uc-journey li { color: var(--fides-ds-body, #2a2a2a); font-size: 1rem; line-height: 1.5625rem; }
+.fides-cx.fides-uc-detail .fides-uc-step { margin-top: 1.25em; }
+.fides-cx.fides-uc-detail .fides-uc-step:first-child { margin-top: 0; }
+.fides-cx.fides-uc-detail .fides-uc-links { margin-top: 16px; }
+.fides-cx.fides-uc-detail .fides-uc-links p { margin: 0; font-size: 0.9375rem; line-height: 1.375rem; }
+.fides-cx.fides-uc-detail .fides-uc-links a { color: var(--cx-link) !important; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.fides-cx.fides-uc-detail .fides-uc-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.fides-cx.fides-uc-detail .fides-uc-meta p { margin: 0; color: var(--cx-text); font-size: 0.875rem; line-height: 1.375rem; }
+.fides-cx.fides-uc-detail .fides-uc-meta strong { font-weight: 700; color: var(--cx-ink); }
+
+/* Ecosystem: card groups use .fides-cx-wallets; roles are plain lists in three columns. */
+.fides-cx.fides-uc-detail .fides-uc-eco { display: flex; flex-direction: column; gap: 20px; }
+.fides-cx.fides-uc-detail .fides-uc-eco__group > .fides-cx-h2, .fides-cx.fides-uc-detail .fides-uc-eco__role > .fides-cx-h2 { margin: 0; }
+.fides-cx.fides-uc-detail .fides-uc-eco__group, .fides-cx.fides-uc-detail .fides-uc-eco__role { scroll-margin-top: 72px; min-width: 0; }
+.fides-cx.fides-uc-detail .fides-uc-eco__roles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 18px; align-items: start; }
+@media (min-width: 1024px) { .fides-cx.fides-uc-detail .fides-uc-eco__roles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fides-cx.fides-uc-detail .fides-uc-eco__list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.fides-cx.fides-uc-detail .fides-uc-eco__list > li { min-width: 0; margin: 0; }
+.fides-cx.fides-uc-detail .fides-uc-eco__list.is-collapsed > li:nth-child(n + 4) { display: none; }
+.fides-cx.fides-uc-detail .fides-uc-eco__item { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--cx-ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.375rem; text-decoration: none; overflow-wrap: anywhere; }
+.fides-cx.fides-uc-detail .fides-uc-eco__item--link { color: var(--cx-tab) !important; }
+.fides-cx.fides-uc-detail .fides-uc-eco__item--link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.fides-cx.fides-uc-detail .fides-uc-eco__item--link:focus-visible { outline: 2px solid var(--cx-tab); outline-offset: 2px; }
+.fides-cx.fides-uc-detail .fides-uc-eco__icon { display: flex; flex: 0 0 36px; align-items: center; justify-content: center; width: 36px; height: 36px; color: var(--cx-tab); }
+.fides-cx.fides-uc-detail .fides-uc-more { margin: 10px 0 0; }
+
+/* Related use cases: compact rows in the shared slider. */
+.fides-cx.fides-uc-detail .fides-uc-related { position: static; }
+.fides-cx.fides-uc-detail .fides-uc-related__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fides-cx.fides-uc-detail .fides-uc-related__head .fides-cx-h2 { margin: 0; }
+.fides-cx.fides-uc-detail .fides-uc-related__nav { display: flex; align-items: center; gap: 8px; }
+.fides-cx.fides-uc-detail .fides-uc-related__count { margin-right: 4px; color: var(--cx-text); font-size: 0.875rem; font-variant-numeric: tabular-nums; line-height: 1.25rem; white-space: nowrap; }
+.fides-cx.fides-uc-detail .fides-uc-related__nav[hidden] { display: none; }
+.fides-cx.fides-uc-detail .fides-uc-related__btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid #9CB4D2; border-radius: 6px; background: #fff; color: var(--cx-blue-dark); font-size: 1.3125rem; line-height: 1.625rem; cursor: pointer; }
+.fides-cx.fides-uc-detail .fides-uc-related__btn[aria-disabled="true"], .fides-cx.fides-uc-detail .fides-uc-related__btn:disabled { border-color: var(--cx-line); background: var(--cx-soft); color: #4F6480; cursor: default; }
+.fides-cx.fides-uc-detail .fides-uc-related__btn:focus-visible { outline: 2px solid var(--cx-tab); outline-offset: 2px; }
+.fides-cx.fides-uc-detail .fides-uc-related__track { padding: 0; align-items: stretch; }
+.fides-cx.fides-uc-detail .fides-uc-related__track > li { display: flex; }
+.fides-cx.fides-uc-detail .fides-uc-related__track > li > .fides-uc-related__card { flex: 1 1 auto; }
+.fides-cx.fides-uc-detail .fides-uc-related__card { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid var(--cx-line); border-radius: 8px; background: #fff; color: var(--cx-ink) !important; text-decoration: none; }
+.fides-cx.fides-uc-detail .fides-uc-related__icon { display: flex; flex: 0 0 34px; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; border: 1px solid var(--cx-line); border-radius: 6px; background: var(--cx-soft); color: #28558A; }
+.fides-cx.fides-uc-detail .fides-uc-related__text { display: flex; flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; }
+.fides-cx.fides-uc-detail .fides-uc-related__title { font-size: 0.875rem; font-weight: 650; line-height: 1.1875rem; overflow-wrap: anywhere; }
+.fides-cx.fides-uc-detail .fides-uc-related__meta { color: var(--cx-text); font-size: 0.8125rem; line-height: 1.125rem; }
+
+/* Ecosystem group titles are sub headings, not section headings. */
+.fides-cx.fides-uc-detail .fides-uc-eco__group > .fides-cx-h2--sub,
+.fides-cx.fides-uc-detail .fides-uc-eco__role > .fides-cx-h2--sub { font-size: 1.25rem; line-height: 1.625rem; }
+@media (max-width: 1023.98px) {
+  .fides-cx.fides-uc-detail .fides-uc-eco__group > .fides-cx-h2--sub,
+  .fides-cx.fides-uc-detail .fides-uc-eco__role > .fides-cx-h2--sub { font-size: 1.1875rem; }
+}
+
+/* Related cards use the shared relation-card hover and focus; only the layout differs. */
+.fides-cx.fides-uc-detail .fides-uc-related__card .fides-uc-related__title { font-size: 0.875rem; font-weight: 650; line-height: 1.1875rem; }
+/* Text entries ("And many more"): not a reference, so flat and without logo or arrow. */
+.fides-cx.fides-uc-detail .fides-relation-card--text { min-height: 72px; border-style: dashed; background: transparent; color: var(--cx-text) !important; }
+.fides-cx.fides-uc-detail .fides-relation-card--text .fides-cx-wallet__name { font-weight: 500; color: var(--cx-text); }
+/* Entries typed by the submitter without a FIDES catalog record. */
+.fides-cx.fides-uc-detail .fides-relation-card--plain { background: #fff; cursor: default; }
+@media (hover: hover) {
+  .fides-cx.fides-uc-detail .fides-relation-card--plain:hover { background: #fff !important; }
+  .fides-cx.fides-uc-detail .fides-relation-card--text:hover { background: transparent !important; }
+}
+.fides-cx.fides-uc-detail .fides-relation-card--external { border-style: dashed; }
+.fides-cx.fides-uc-detail .fides-relation-card--external .fides-relation-card__arrow { background: transparent; }
+@media (hover: hover) {
+  .fides-cx.fides-uc-detail .fides-relation-card--external:hover .fides-relation-card__arrow { background: transparent; color: var(--fides-ds-link, #0B4F9C); }
+}
+.fides-cx.fides-uc-detail .fides-relation-card--external:focus-visible .fides-relation-card__arrow { background: transparent; color: var(--fides-ds-link, #0B4F9C); }
+
+/* How it works runs the full width of the content column, as in the design. */
+.fides-cx.fides-uc-detail .fides-uc-journey,
+.fides-cx.fides-uc-detail .fides-uc-journey p { max-width: none; }
+
+/* An empty ecosystem group is a plain line, as in the design, not a framed box. */
+.fides-cx.fides-uc-detail .fides-uc-eco .fides-cx-wallets-empty { margin: 0; padding: 0; border: 0; background: none; color: var(--cx-label, #525866); font-size: 0.9375rem; line-height: 1.5rem; }
+
+/* "You may also be interested in": a framed block like Learn more, cards stay white on the soft background. */
+.fides-cx.fides-uc-detail .fides-uc-related { margin-top: 32px; padding: 20px; border-left: 4px solid var(--cx-field); border-radius: 8px; background: var(--cx-intro); }
+.fides-cx.fides-uc-detail .fides-uc-related__head .fides-cx-h2 { font-size: 1.25rem; line-height: 1.625rem; }
+.fides-cx.fides-uc-detail .fides-uc-related__why { color: var(--cx-text); font-size: 0.8125rem; line-height: 1.125rem; }
+.fides-cx.fides-uc-detail .fides-uc-related__why > span { font-weight: 650; color: var(--cx-ink); }
+@media (max-width: 639.98px) { .fides-cx.fides-uc-detail .fides-uc-related { padding: 14px 16px; border-left-width: 3px; } }
+
+/* Related cases, round 2: smaller heading, photo thumbnail, hover underlines only the title, room above the footer. */
+.fides-cx.fides-uc-detail .fides-uc-related { margin-bottom: 48px; }
+.fides-cx.fides-uc-detail .fides-uc-related__head .fides-cx-h2 { font-size: 1rem; line-height: 1.5rem; }
+.fides-cx.fides-uc-detail .fides-uc-related__icon { position: relative; flex: 0 0 48px; width: 48px; height: 48px; overflow: hidden; }
+.fides-cx.fides-uc-detail .fides-uc-related__icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fides-cx.fides-uc-detail .fides-uc-related__card.has-thumb .fides-uc-related__icon svg { display: none; }
+@media (hover: hover) {
+  .fides-cx.fides-uc-detail .fides-uc-related__card.fides-relation-card:hover { background: var(--fides-ds-soft, #EEF4FB) !important; }
+  .fides-cx.fides-uc-detail .fides-uc-related__card.fides-relation-card:hover .fides-relation-card__arrow { background: var(--fides-ds-link, #0B4F9C); color: #fff; }
+}
+
+/* Award line links to the awards page; related cards underline only the title on hover. */
+.fides-cx.fides-uc-detail .fides-uc-hero__award-link { color: inherit !important; text-decoration: none; }
+.fides-cx.fides-uc-detail .fides-uc-hero__award-link:hover, .fides-cx.fides-uc-detail .fides-uc-hero__award-link:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fides-cx.fides-uc-detail .fides-uc-related__card, .fides-cx.fides-uc-detail .fides-uc-related__card:hover, .fides-cx.fides-uc-detail .fides-uc-related__card:focus-visible { text-decoration: none !important; }
+.fides-cx.fides-uc-detail .fides-uc-related__card .fides-uc-related__meta, .fides-cx.fides-uc-detail .fides-uc-related__card .fides-uc-related__why { text-decoration: none !important; }
+.fides-cx.fides-uc-detail .fides-uc-related__card:not(:hover):not(:focus-visible) .fides-uc-related__title { text-decoration: none; }
+
+/* Hover underline belongs to the title only: the wrapper span must not carry it (it would reach meta and reason). */
+.fides-cx.fides-uc-detail .fides-uc-related__card .fides-uc-related__text, .fides-cx.fides-uc-detail .fides-uc-related__card:hover .fides-uc-related__text, .fides-cx.fides-uc-detail .fides-uc-related__card:focus-visible .fides-uc-related__text { text-decoration: none !important; }
+.fides-cx.fides-uc-detail .fides-uc-related__card:hover .fides-uc-related__title, .fides-cx.fides-uc-detail .fides-uc-related__card:focus-visible .fides-uc-related__title { text-decoration: underline !important; text-decoration-thickness: 2px; text-underline-offset: 4px; }

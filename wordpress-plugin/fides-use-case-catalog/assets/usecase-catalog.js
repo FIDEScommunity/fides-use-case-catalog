@@ -188,6 +188,9 @@
     showSearch: true,
     columns: normalizeColumns(root.dataset.columns || config.columns)
   };
+  // design="pilot": FIDES design-system overview (shared FidesDS.card rows).
+  const DESIGN_PILOT = root.dataset.design === "pilot" && !!(window.FidesDS && typeof window.FidesDS.card === "function");
+  const DETAIL_URL = String(root.dataset.detailUrl || "").trim();
   const requestedThemeCode = new URLSearchParams(window.location.search).get("theme") || "";
   let activeThemeCode = resolveThemeFilterCode(requestedThemeCode);
   const LIST_BREAKPOINT = 1024;
@@ -205,6 +208,7 @@
   let listingPage = listingPageFromLocation();
   let mobileFiltersController = null;
   function getMobileFilters() {
+    if (DESIGN_PILOT) return null;
     if (mobileFiltersController) return mobileFiltersController;
     if (!window.FidesCatalogUI || typeof window.FidesCatalogUI.createMobileFiltersController !== "function") {
       return null;
@@ -2450,7 +2454,11 @@
       }
     }, 150)
   );
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
+    if (DESIGN_PILOT) {
+      pilotHandlePopstate(event);
+      return;
+    }
     const nextPage = listingPageFromLocation();
     if (nextPage === listingPage) return;
     listingPage = nextPage;
@@ -2938,7 +2946,35 @@
     return pages.filter((number, index, list) => list.indexOf(number) === index);
   }
 
+  /* Paper: "Page X of Y" plus Previous / numbers / Next; the edge action stays
+     visible but disabled. No pager for zero or one page. Below 600px the
+     numbers are hidden (usecase-design.css). */
+  function renderPilotPagination(items) {
+    const total = Array.isArray(items) ? items.length : 0;
+    if (total === 0) return "";
+    const totalPages = paginationBounds(items, listingPage).totalPages;
+    if (totalPages <= 1) return "";
+    const page = Math.min(listingPage, totalPages);
+    let previousPage = 0;
+    const pageLinks = paginationPageNumbers(page, totalPages).map((number) => {
+      const ellipsis = previousPage > 0 && number > previousPage + 1
+        ? '<li class="fides-catalog-pagination__ellipsis" aria-hidden="true">…</li>'
+        : "";
+      previousPage = number;
+      const current = number === page ? ' aria-current="page"' : "";
+      return `${ellipsis}<li><a href="${escapeHtml(listingHrefForPage(number))}" data-catalog-page="${number}" aria-label="Page ${number}"${current}>${number}</a></li>`;
+    }).join("");
+    const edge = (className, label, target, enabled, rel) => enabled
+      ? `<a class="${className}" href="${escapeHtml(listingHrefForPage(target))}" data-catalog-page="${target}" rel="${rel}">${label}</a>`
+      : `<span class="${className}" aria-disabled="true">${label}</span>`;
+    return `<nav class="fides-catalog-pagination" data-fides-use-case-pagination aria-label="Catalog pages">
+      <p class="fides-catalog-pagination__meta">Page ${page} of ${totalPages}</p>
+      <div class="fides-catalog-pagination__nav">${edge("fides-catalog-pagination__prev", "Previous", page - 1, page > 1, "prev")}<ol class="fides-catalog-pagination__pages">${pageLinks}</ol>${edge("fides-catalog-pagination__next", "Next", page + 1, page < totalPages, "next")}</div>
+    </nav>`;
+  }
+
   function renderPaginationBar(items) {
+    if (DESIGN_PILOT) return renderPilotPagination(items);
     const total = Array.isArray(items) ? items.length : 0;
     if (total === 0) return "";
     const bounds = paginationBounds(items, listingPage);
@@ -2968,6 +3004,7 @@
   }
 
   function bindPaginationLinks() {
+    if (DESIGN_PILOT) return;
     root.querySelectorAll("[data-catalog-page]").forEach((link) => {
       link.addEventListener("click", (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -3059,6 +3096,7 @@
   }
 
   function renderCards(items) {
+    if (DESIGN_PILOT) return renderPilotResults(items);
     const mode = effectiveView();
     if (items.length === 0) {
       return `
@@ -3076,6 +3114,10 @@
   }
 
   function render() {
+    if (DESIGN_PILOT) {
+      renderPilot();
+      return;
+    }
     const wasOpen = getMobileFilters()?.captureOpenState() ?? false;
     const filtered = getFilteredUseCases();
     const visible = visibleSlice(filtered);
@@ -3222,7 +3264,9 @@
     }
     const paginationHtml = renderPaginationBar(filtered);
     const paginationEl = root.querySelector("[data-fides-use-case-pagination]");
+    const paginationSlot = root.querySelector("[data-pilot-pagination-slot]");
     if (paginationEl) paginationEl.outerHTML = paginationHtml;
+    else if (paginationHtml && paginationSlot) paginationSlot.insertAdjacentHTML("beforeend", paginationHtml);
     else if (paginationHtml && resultsEl) resultsEl.insertAdjacentHTML("afterend", paginationHtml);
 
     const kpiValues = root.querySelectorAll(".fides-kpi-card .fides-kpi-value");
@@ -3235,8 +3279,918 @@
 
     const searchClear = root.querySelector("#fides-search-clear");
     if (searchClear) searchClear.classList.toggle("hidden", !filters.search);
+    if (DESIGN_PILOT) updatePilotChrome(filtered);
     bindUseCaseCardEvents();
     bindPaginationLinks();
+  }
+
+  /* ---------- Design pilot overview (FIDES design system) ---------- */
+
+  const PILOT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const PILOT_MORE_FILTER_KEYS = ["productionDeployment", "awardRecognition", ...TAXONOMY_FILTER_GROUPS.map((group) => group.key)];
+  let pilotEventsBound = false;
+  let pilotChipWatch = false;
+
+  function pilotStatusLabel(item) {
+    const value = normalizeProductionDeployment(item.productionDeployment || "");
+    if (value === "yes") return "In production";
+    if (value === "no") return "Not in production";
+    return "";
+  }
+
+  function pilotUpdatedDate(item) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(item.updatedAt || ""));
+    if (!match) return "";
+    const month = parseInt(match[2], 10);
+    if (month < 1 || month > 12) return "";
+    return `${parseInt(match[3], 10)} ${PILOT_MONTHS[month - 1]} ${match[1]}`;
+  }
+
+  function pilotDetailHref(id) {
+    if (DETAIL_URL) return `${DETAIL_URL}${DETAIL_URL.includes("?") ? "&" : "?"}usecase=${encodeURIComponent(id)}`;
+    return `${SHARE_PATH}${encodeURIComponent(id)}/`;
+  }
+
+  function pilotOrganizationHref(ref, from) {
+    const pilotBase = String(config.pilotOrganizationDetailUrl || "").trim();
+    if (pilotBase) {
+      try {
+        const built = new URL(pilotBase, window.location.origin);
+        built.searchParams.set("org", ref);
+        if (from) built.searchParams.set("from", from);
+        return built.pathname + built.search + built.hash;
+      } catch (_err) {
+        const join = pilotBase.includes("?") ? "&" : "?";
+        const fromPart = from ? `&from=${encodeURIComponent(from)}` : "";
+        return `${pilotBase.replace(/\/$/, "")}${join}org=${encodeURIComponent(ref)}${fromPart}`;
+      }
+    }
+    if (!CATALOG_URLS.organizationDetail) return "";
+    const fromPart = from ? `?from=${encodeURIComponent(from)}` : "";
+    return `${CATALOG_URLS.organizationDetail}/${encodeURIComponent(ref)}/${fromPart}`;
+  }
+
+  function pilotOwnerHref(item, owner) {
+    if (!owner) return "";
+    const match = getLinkItems(item, "organizations").find((link) =>
+      link && typeof link === "object" &&
+      String(link.labelRaw || "").trim().toLowerCase() === owner.toLowerCase() &&
+      String(link.refId || "").trim() !== ""
+    );
+    if (!match) return "";
+    return pilotOrganizationHref(String(match.refId).trim(), `usecase:${String(item.id || "")}`);
+  }
+
+  /** Mirrors Fides_Use_Case_Design::card_props() for the row variant. */
+  function useCaseCardProps(item) {
+    const id = String(item.id || "");
+    const title = String(item.title || id);
+    const owner = String(item.organizationName || "").trim();
+    const updated = pilotUpdatedDate(item);
+    const sector = sectorLabel(item);
+    const country = countryLabel(item);
+    return {
+      variant: "row",
+      href: pilotDetailHref(id),
+      title,
+      image_url: deriveCardImage(item),
+      image_alt: "",
+      data: { "use-case-id": id },
+      kicker: [sector, country].filter((value) => value && value !== "—").join(" · "),
+      summary: String(item.summary || "").replace(/\s+/g, " ").trim(),
+      owner,
+      owner_href: pilotOwnerHref(item, owner),
+      status: pilotStatusLabel(item),
+      meta: pilotEngagementMeta(item, updated ? `Updated ${updated}` : "")
+    };
+  }
+
+  /** Mirrors Fides_Use_Case_Design::engagement_meta(). */
+  function pilotEngagementMeta(item, prefix) {
+    const parts = [prefix];
+    const recognition = strongestAwardRecognition(item);
+    if (recognition) parts.push(awardBadgeLabel(recognition));
+    const likes = getUseCaseLikeCount(item);
+    if (likes > 0) parts.push(likes === 1 ? "1 like" : `${likes} likes`);
+    return parts.filter(Boolean).join(" · ");
+  }
+
+  /* ---------- Pilot state: shareable URL, Back/Forward ---------- */
+
+  const PILOT_URL_PARAMS = {
+    sector: "sector",
+    country: "country",
+    productionDeployment: "status",
+    awardRecognition: "award",
+    interactionModes: "mode",
+    vcFormats: "format",
+    issuanceProtocols: "issuance",
+    presentationProtocols: "presentation",
+    interopProfiles: "profile"
+  };
+  const PILOT_FILTER_KEYS = Object.keys(PILOT_URL_PARAMS);
+  const PILOT_TECH_KEYS = TAXONOMY_FILTER_GROUPS.map((group) => group.key);
+  const PILOT_RETURN_KEY = "usecase";
+  let pilotSearchText = "";
+  let pilotSnapshot = null;
+  let pilotMoreOpen = false;
+  let pilotTechOpen = false;
+
+  function pilotReadUrl(initial) {
+    const params = new URLSearchParams(window.location.search);
+    pilotSearchText = String(params.get("q") || "").trim();
+    filters.search = pilotSearchText.toLowerCase();
+    PILOT_FILTER_KEYS.forEach((key) => {
+      const raw = String(params.get(PILOT_URL_PARAMS[key]) || "");
+      const values = raw.split(",").map((value) => value.trim()).filter(Boolean);
+      filters[key] = [...new Set(key === "country" ? values.map((value) => value.toUpperCase()) : values)];
+    });
+    activeThemeCode = resolveThemeFilterCode(params.get("theme") || "");
+    const sort = String(params.get("sort") || "");
+    if (SORT_OPTIONS.includes(sort)) filters.sortBy = sort;
+    else if (!initial) filters.sortBy = "recommended";
+    listingPage = listingPageFromLocation();
+  }
+
+  function pilotUrl() {
+    const url = new URL(window.location.href);
+    ["q", "theme", "sort", LISTING_PAGE_PARAM, ...Object.values(PILOT_URL_PARAMS)].forEach((param) => url.searchParams.delete(param));
+    if (pilotSearchText) url.searchParams.set("q", pilotSearchText);
+    if (activeThemeCode) url.searchParams.set("theme", activeThemeCode);
+    PILOT_FILTER_KEYS.forEach((key) => {
+      if (filters[key].length) url.searchParams.set(PILOT_URL_PARAMS[key], filters[key].join(","));
+    });
+    if (filters.sortBy !== "recommended") url.searchParams.set("sort", filters.sortBy);
+    if (listingPage > 1) url.searchParams.set(LISTING_PAGE_PARAM, String(listingPage));
+    return url.pathname + url.search + url.hash;
+  }
+
+  function pilotWriteUrl(push) {
+    const href = pilotUrl();
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    try {
+      if (push && href !== current) {
+        history.replaceState(Object.assign({}, history.state, { fidesPilot: true, scrollY: Math.round(window.scrollY) }), "");
+        history.pushState({ fidesPilot: true }, "", href);
+      } else {
+        history.replaceState(Object.assign({}, history.state, { fidesPilot: true }), "", href);
+      }
+    } catch (_error) {
+      /* History is optional; the overview still works in-memory. */
+    }
+  }
+
+  function pilotAnnounce() {
+    const live = root.querySelector("[data-pilot-live]");
+    if (!live) return;
+    const message = pilotCountLabel(getFilteredUseCases().length);
+    live.textContent = "";
+    window.setTimeout(() => { live.textContent = message; }, 60);
+  }
+
+  /** Apply a state change: page 1 unless kept, URL entry, results, announcement. */
+  function pilotCommit(options = {}) {
+    if (!options.keepPage) listingPage = 1;
+    pilotWriteUrl(options.push !== false);
+    renderResultsOnly();
+    if (options.announce !== false) pilotAnnounce();
+  }
+
+  /** Filter choices inside the compact dialog stay temporary until "Apply filters". */
+  function pilotFiltersChanged() {
+    if (pilotSnapshot) {
+      updatePilotChrome(getFilteredUseCases());
+      return;
+    }
+    pilotCommit();
+  }
+
+  function pilotPrefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  /** Back from a detail page: restore scroll and focus on the link that was used. */
+  function pilotRestoreReturn() {
+    const stored = window.FidesDS && typeof window.FidesDS.readReturn === "function" ? window.FidesDS.readReturn(PILOT_RETURN_KEY) : null;
+    if (!stored || stored.url !== window.location.href) return;
+    const navigation = performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    const fromDetail = String(document.referrer || "").includes(`usecase=${encodeURIComponent(stored.id)}`);
+    if (!fromDetail && !(navigation && navigation.type === "back_forward")) return;
+    window.scrollTo(0, Number(stored.scrollY) || 0);
+    const link = root.querySelector(`[data-use-case-id="${CSS.escape(stored.id)}"] .fides-ds-card__link`);
+    if (link) {
+      const row = link.closest(".fides-ds-card--row");
+      if (row && stored.keyboard === false) {
+        row.setAttribute("data-fides-ds-pointer-return", "");
+        const clearPointerReturn = () => row.removeAttribute("data-fides-ds-pointer-return");
+        link.addEventListener("keydown", clearPointerReturn, { once: true });
+        link.addEventListener("blur", clearPointerReturn, { once: true });
+      }
+      link.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------- Pilot rendering ---------- */
+
+  function renderPilotEmpty() {
+    const hasSearch = pilotSearchText !== "";
+    const active = pilotActiveFilters();
+    const quoted = `“${pilotSearchText}”`;
+    const message = hasSearch && active.length
+      ? `No use cases match ${quoted} with the selected filters.`
+      : hasSearch
+        ? `No use cases match ${quoted}.`
+        : "No use cases match the selected filters.";
+    const actions = [];
+    active.slice(-3).forEach((filter) => {
+      actions.push(`<button type="button" class="fides-ds-button fides-ds-button--secondary" data-pilot-remove-group="${escapeHtml(filter.group)}" data-pilot-remove-value="${escapeHtml(filter.value)}">Remove ${escapeHtml(filter.label)}</button>`);
+    });
+    if (hasSearch) actions.push('<button type="button" class="fides-ds-button fides-ds-button--secondary" data-pilot-clear-search>Clear search</button>');
+    if (active.length > 1) actions.push('<button type="button" class="fides-ds-text-button" data-pilot-clear-filters>Clear all filters</button>');
+    return `<div class="fides-uc-pilot__empty">
+      <h3 class="fides-uc-pilot__state-title">No matching use cases</h3>
+      <p>${escapeHtml(message)}</p>
+      ${actions.length ? `<div class="fides-uc-pilot__state-actions">${actions.join("")}</div>` : ""}
+    </div>`;
+  }
+
+  function renderPilotResults(items) {
+    if (!items.length) return renderPilotEmpty();
+    return `<ul class="fides-ds-cards fides-uc-pilot__list">${items
+      .map((item) => `<li>${window.FidesDS.card(useCaseCardProps(item))}</li>`)
+      .join("")}</ul>`;
+  }
+
+  function pilotSkeletonHtml() {
+    const row = '<div class="fides-uc-pilot__skeleton-row"><span class="fides-uc-pilot__skeleton-media"></span><span class="fides-uc-pilot__skeleton-lines"><span></span><span></span><span></span></span></div>';
+    return `<div class="fides-uc-pilot__loading" data-pilot-loading>
+      <p class="fides-ds-visually-hidden" role="status">Loading use cases…</p>
+      <div aria-hidden="true">${row.repeat(4)}</div>
+    </div>`;
+  }
+
+  /** Shown while the catalog loads: decorative skeleton rows, no count yet. */
+  function showPilotLoading() {
+    root.setAttribute("aria-busy", "true");
+    root.querySelector('[data-fides-ssr-spinner="1"]')?.remove();
+    root.querySelector("[data-pilot-loading]")?.remove();
+    root.insertAdjacentHTML("beforeend", pilotSkeletonHtml());
+  }
+
+  function pilotFilterTitle(key) {
+    if (key === "theme") return "Theme";
+    if (key === "sector") return "Sector";
+    if (key === "country") return "Country";
+    if (key === "productionDeployment") return "Production deployment";
+    if (key === "awardRecognition") return "Awards";
+    return (TAXONOMY_FILTER_GROUPS.find((group) => group.key === key) || {}).title || key;
+  }
+
+  function pilotFilterLabel(key, value) {
+    if (key === "sector") return SECTOR_LABELS[value] || prettifyKey(value);
+    if (key === "country") return countryLabel({ country: value });
+    if (key === "productionDeployment") return value === "yes" ? "In production" : value === "no" ? "Not in production" : value;
+    if (key === "awardRecognition") return value === "winner" ? "Award winners" : "All finalists";
+    const group = TAXONOMY_FILTER_GROUPS.find((entry) => entry.key === key);
+    return group ? group.labels[value] || prettifyKey(value) : value;
+  }
+
+  function pilotFilterOptions(key) {
+    if (key === "sector") {
+      return Object.keys(SECTOR_LABELS)
+        .filter((value) => (filterFacets?.sector?.[value] || 0) > 0)
+        .sort((a, b) => SECTOR_LABELS[a].localeCompare(SECTOR_LABELS[b], "en", { sensitivity: "base" }));
+    }
+    if (key === "country") {
+      return Object.keys(filterFacets?.country || {})
+        .filter((value) => (filterFacets?.country?.[value] || 0) > 0)
+        .sort((a, b) => countryLabel({ country: a }).localeCompare(countryLabel({ country: b }), "en", { sensitivity: "base" }));
+    }
+    if (key === "productionDeployment") return PRODUCTION_DEPLOYMENT_OPTIONS.slice().sort().reverse();
+    if (key === "awardRecognition") return (filterFacets?.awardRecognition?.finalist || 0) > 0 ? ["winner", "finalist"] : [];
+    const group = TAXONOMY_FILTER_GROUPS.find((entry) => entry.key === key);
+    return group ? Object.keys(group.labels).filter((value) => (filterFacets?.[key]?.[value] || 0) > 0) : [];
+  }
+
+  function renderPilotOptions(key) {
+    return pilotFilterOptions(key)
+      .map((value) => {
+        const checked = (filters[key] || []).includes(value) ? "checked" : "";
+        const count = filterFacets?.[key]?.[value] || 0;
+        return `<label class="fides-ds-option">
+          <input type="checkbox" data-filter-group="${escapeHtml(key)}" value="${escapeHtml(value)}" ${checked}>
+          <span class="fides-ds-option__label">${escapeHtml(pilotFilterLabel(key, value))}</span>
+          <span class="fides-ds-option__count">${count}</span>
+        </label>`;
+      })
+      .join("");
+  }
+
+  function pilotThemeTitle(code) {
+    const bundle = THEME_BUNDLES_BY_CODE[code];
+    return bundle ? String(bundle.title || code) : code;
+  }
+
+  /** Theme is single-select state (activeThemeCode), the other keys are filter arrays. */
+  function pilotSelectedLabels(key) {
+    if (key === "theme") return activeThemeCode ? [pilotThemeTitle(activeThemeCode)] : [];
+    return (filters[key] || []).map((value) => pilotFilterLabel(key, value));
+  }
+
+  function pilotSummaryText(keys, allLabel) {
+    const selected = keys.flatMap(pilotSelectedLabels);
+    if (selected.length === 0) return allLabel;
+    if (selected.length === 1) return selected[0];
+    return `${selected.length} selected`;
+  }
+
+  function pilotActiveFilters() {
+    const active = [];
+    if (activeThemeCode) active.push({ group: "theme", value: activeThemeCode, label: pilotThemeTitle(activeThemeCode) });
+    PILOT_FILTER_KEYS.forEach((key) => {
+      (filters[key] || []).forEach((value) => active.push({ group: key, value, label: pilotFilterLabel(key, value) }));
+    });
+    return active;
+  }
+
+  function pilotPanelSelectionCount() {
+    return PILOT_MORE_FILTER_KEYS.reduce((total, key) => total + (filters[key] || []).length, 0);
+  }
+
+  function renderPilotPopover(id, label, allLabel, keys, bodyHtml) {
+    if (!bodyHtml.trim()) return "";
+    const panelId = `fides-uc-pilot-options-${id}`;
+    const active = keys.some((key) => pilotSelectedLabels(key).length > 0);
+    return `<div class="fides-ds-popover fides-uc-pilot__popover${active ? " has-active" : ""}" data-fides-ds-popover data-pilot-keys="${escapeHtml(keys.join(","))}">
+      <button type="button" class="fides-ds-popover__toggle" aria-expanded="false" aria-controls="${panelId}">
+        <span class="fides-ds-popover__label">${escapeHtml(label)}</span>
+        <span class="fides-ds-popover__value" data-pilot-summary data-pilot-all="${escapeHtml(allLabel)}">${escapeHtml(pilotSummaryText(keys, allLabel))}</span>
+        <span class="fides-ds-popover__chevron" aria-hidden="true">${icons.chevronDown}</span>
+      </button>
+      <div class="fides-ds-popover__panel" id="${panelId}" hidden>
+        <fieldset><legend class="fides-ds-visually-hidden">${escapeHtml(label)}</legend>${bodyHtml}</fieldset>
+      </div>
+    </div>`;
+  }
+
+  /** Same options and counts as the classic theme radio group (renderThemeFilterGroup). */
+  function renderPilotThemePopover() {
+    if (!THEME_BUNDLES.length) return "";
+    const options = [
+      { code: "", title: "All themes", count: currentItems.length },
+      ...THEME_BUNDLES.map((bundle) => ({
+        code: String(bundle.code || ""),
+        title: String(bundle.title || bundle.code || ""),
+        count: currentItems.filter((item) => itemMatchesTheme(item, String(bundle.code || ""))).length
+      }))
+    ];
+    const body = options.map((option) => `<label class="fides-ds-option">
+        <input type="radio" name="fides-uc-pilot-theme" data-pilot-theme="${escapeHtml(option.code)}" value="${escapeHtml(option.code)}" ${activeThemeCode === option.code ? "checked" : ""}>
+        <span class="fides-ds-option__label">${escapeHtml(option.title)}</span>
+        <span class="fides-ds-option__count">${option.count}</span>
+      </label>`).join("");
+    return renderPilotPopover("theme", "Theme", "All themes", ["theme"], body);
+  }
+
+  /** Production deployment keeps multiple selection (OR within the group), like the other lists. */
+  function renderPilotStatus() {
+    return renderPilotPopover("productionDeployment", "Production deployment", "All statuses", ["productionDeployment"], renderPilotOptions("productionDeployment"));
+  }
+
+  function renderPilotAwards() {
+    const options = renderPilotOptions("awardRecognition");
+    if (!options) return "";
+    return `<div class="fides-uc-pilot__more-field fides-uc-pilot__awards" role="group" aria-labelledby="fides-uc-pilot-awards-label">
+      <span class="fides-uc-pilot__more-label" id="fides-uc-pilot-awards-label">Awards</span>
+      <div class="fides-uc-pilot__inline-options">${options}</div>
+    </div>`;
+  }
+
+  function renderPilotTechnicalPopovers() {
+    return TAXONOMY_FILTER_GROUPS
+      .map((group) => renderPilotPopover(group.key, group.title, "Any", [group.key], renderPilotOptions(group.key)))
+      .join("");
+  }
+
+  /** Group names are only listed while the group is closed; open, the field labels show them. */
+  function renderPilotTechnicalToggle() {
+    const names = TAXONOMY_FILTER_GROUPS.map((group) => group.title).join(" · ");
+    return `<button type="button" class="fides-uc-pilot__technical-toggle" aria-expanded="${pilotTechOpen ? "true" : "false"}" aria-controls="fides-uc-pilot-technical" data-pilot-tech-toggle>
+        <span class="fides-uc-pilot__technical-title">Technical filters <span class="fides-uc-pilot__badge" data-pilot-tech-count hidden></span></span>
+        <span class="fides-uc-pilot__technical-names">${escapeHtml(names)}</span>
+        <span class="fides-uc-pilot__technical-icon" aria-hidden="true">${icons.chevronDown}</span>
+      </button>`;
+  }
+
+  function renderPilotMore() {
+    const technical = renderPilotTechnicalPopovers();
+    return `<section class="fides-uc-pilot__more" id="fides-uc-pilot-more" aria-labelledby="fides-uc-pilot-more-title" ${pilotMoreOpen ? "" : "hidden"}>
+      <div class="fides-uc-pilot__more-head">
+        <h3 class="fides-uc-pilot__more-title" id="fides-uc-pilot-more-title">More filters</h3>
+        <button type="button" class="fides-uc-pilot__more-close" data-pilot-more-close aria-label="Close more filters">${icons.x}</button>
+      </div>
+      <div class="fides-uc-pilot__more-grid">
+        ${renderPilotStatus()}
+        ${renderPilotAwards()}
+        ${technical ? renderPilotTechnicalToggle() : ""}
+      </div>
+      ${technical ? `<div class="fides-uc-pilot__technical-grid" id="fides-uc-pilot-technical" ${pilotTechOpen ? "" : "hidden"}>${technical}</div>` : ""}
+    </section>`;
+  }
+
+  /**
+   * The chip repeats the words already shown on the filter control. On a Dutch
+   * page TranslatePress translates that control, and the chip copies the result.
+   * data-no-translation keeps a newly inserted chip from going blank during the
+   * lookup. Names TranslatePress leaves in English stay English. The hidden
+   * "(remove filter)" text stays outside the mark so it can be translated.
+   */
+  function pilotChipLabelSpan(text) {
+    const dutch = (document.documentElement.lang || "").toLowerCase().startsWith("nl");
+    return `<span data-pilot-chip-label${dutch ? " data-no-translation" : ""}>${text}</span>`;
+  }
+
+  function pilotChipInput(group, value) {
+    const a = window.CSS && CSS.escape ? CSS.escape(group) : group.replace(/"/g, '\\"');
+    const v = window.CSS && CSS.escape ? CSS.escape(value) : value.replace(/"/g, '\\"');
+    return root.querySelector(
+      `input[data-pilot-group="${a}"][value="${v}"], input[data-filter-group="${a}"][value="${v}"], input[data-pilot-flag="${a}"], input[data-pilot-theme="${v}"]`
+    ) || (group === "officialOnly" ? root.querySelector("input[data-pilot-official]") : null);
+  }
+
+  function pilotSyncChipLabels() {
+    root.querySelectorAll(".fides-uc-pilot__pill[data-pilot-remove-group]").forEach((pill) => {
+      const slot = pill.querySelector("[data-pilot-chip-label]");
+      if (!slot) return;
+      const input = pilotChipInput(pill.dataset.pilotRemoveGroup || "", pill.dataset.pilotRemoveValue || "");
+      if (!input) return;
+      const name = (input.closest("label")?.querySelector(".fides-ds-option__label")?.textContent || "").replace(/\s+/g, " ").trim();
+      const field = input.closest(".fides-uc-pilot__popover, .fides-uc-pilot__more-field");
+      const title = (field?.querySelector(".fides-ds-popover__label, .fides-uc-pilot__more-label")?.textContent || "").replace(/\s+/g, " ").trim();
+      if (!title || !name) return;
+      const next = `${title}: ${name}`;
+      if (slot.textContent !== next) slot.textContent = next;
+    });
+  }
+
+  function pilotWatchChipLabels() {
+    if (pilotChipWatch) return;
+    pilotChipWatch = true;
+    let queued = false;
+    const observer = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => {
+        queued = false;
+        pilotSyncChipLabels();
+      });
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+  }
+
+  function renderPilotActivePills() {
+    const active = pilotActiveFilters();
+    if (!active.length) return "";
+    return `<ul class="fides-uc-pilot__pills" aria-label="Active filters">${active
+      .map((pill) => `<li><button type="button" class="fides-uc-pilot__pill" data-pilot-remove-group="${escapeHtml(pill.group)}" data-pilot-remove-value="${escapeHtml(pill.value)}">${pilotChipLabelSpan(`${escapeHtml(pilotFilterTitle(pill.group))}: ${escapeHtml(pill.label)}`)}<span aria-hidden="true"> ×</span><span class="fides-ds-visually-hidden"> (remove filter)</span></button></li>`)
+      .join("")}</ul><button id="fides-clear" class="fides-ds-text-button fides-uc-pilot__clear" type="button" data-pilot-clear-filters>Clear filters</button>`;
+  }
+
+  /**
+   * Page intro from the shortcode content (sanitized server-side): the first
+   * paragraph sits under the title, further paragraphs next to the pagination.
+   */
+  function pilotIntroParts() {
+    const html = String(root.dataset.intro || "").trim();
+    if (!html) return { lead: "", closing: "" };
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const paragraphs = [...template.content.children].filter((node) => node.tagName === "P");
+    if (!paragraphs.length) return { lead: `<p>${html}</p>`, closing: "" };
+    return {
+      lead: paragraphs[0].outerHTML,
+      closing: paragraphs.slice(1).map((node) => node.outerHTML).join("")
+    };
+  }
+
+  function pilotCountLabel(count) {
+    return `${count} use case${count === 1 ? "" : "s"}`;
+  }
+
+  function renderPilot() {
+    const filtered = getFilteredUseCases();
+    const visible = visibleSlice(filtered);
+    const title = String(root.dataset.title || "Use cases");
+    const addUrl = String(root.dataset.addUrl || "").trim();
+    const intro = pilotIntroParts();
+    const activeCount = getActiveFilterCount();
+    const panelCount = pilotPanelSelectionCount();
+    root.innerHTML = `
+      <div class="fides-ds-page fides-uc-pilot__page">
+        <header class="fides-uc-pilot__intro">
+          <p class="fides-ds-kicker">Ecosystem Explorer</p>
+          <div class="fides-uc-pilot__title-row">
+            <h1 class="fides-ds-heading-1 fides-ds-heading-1--catalog">${escapeHtml(title)}</h1>
+            ${addUrl ? `<a class="fides-ds-action-link fides-uc-pilot__add" href="${escapeHtml(addUrl)}"><span>Add a use case</span> <span aria-hidden="true">→</span></a>` : ""}
+          </div>
+          ${intro.lead ? `<div class="fides-uc-pilot__lead">${intro.lead}</div>` : ""}
+        </header>
+
+        <div class="fides-uc-pilot__controls">
+          <form class="fides-uc-pilot__search-row" role="search" data-pilot-search-form>
+            <div class="fides-uc-pilot__search-head">
+              <label class="fides-uc-pilot__search-label" for="fides-search-input">Search use cases</label>
+              ${ASK_FIDES_AVAILABLE ? '<button class="fides-ds-text-button fides-uc-pilot__ask" id="fides-ask-fides-trigger" type="button"><span>Ask FIDES</span> <span aria-hidden="true">→</span></button>' : ""}
+            </div>
+            <div class="fides-uc-pilot__search-line">
+              <div class="fides-uc-pilot__search">
+                <span class="fides-uc-pilot__search-icon" aria-hidden="true">${icons.search}</span>
+                <input id="fides-search-input" class="fides-uc-pilot__search-input" type="search" name="q" placeholder="Use case, organization or topic" value="${escapeHtml(pilotSearchText)}" autocomplete="off">
+                <button class="fides-uc-pilot__search-clear ${pilotSearchText ? "" : "hidden"}" id="fides-search-clear" type="button" aria-label="Clear search">${icons.xSmall}</button>
+              </div>
+              <button type="submit" class="fides-ds-button fides-uc-pilot__search-submit">Search</button>
+            </div>
+          </form>
+          <div class="fides-uc-pilot__filters">
+            <div class="fides-uc-pilot__filter-panel" id="fides-uc-pilot-filter-panel" aria-labelledby="fides-uc-pilot-filter-title">
+              <div class="fides-uc-pilot__panel-head">
+                <h2 class="fides-uc-pilot__panel-title" id="fides-uc-pilot-filter-title">Filters</h2>
+                <button type="button" class="fides-uc-pilot__panel-close" data-pilot-cancel aria-label="Close filters">${icons.x}</button>
+              </div>
+              <div class="fides-uc-pilot__filter-row">
+                ${renderPilotThemePopover()}
+                ${renderPilotPopover("sector", "Sector", "All sectors", ["sector"], renderPilotOptions("sector"))}
+                ${renderPilotPopover("country", "Country", "All countries", ["country"], renderPilotOptions("country"))}
+                <button type="button" class="fides-uc-pilot__more-toggle${panelCount ? " has-active" : ""}" aria-expanded="${pilotMoreOpen ? "true" : "false"}" aria-controls="fides-uc-pilot-more" data-pilot-more-toggle>
+                  <span>More filters</span>
+                  <span class="fides-uc-pilot__badge" data-pilot-more-badge ${panelCount ? "" : "hidden"}>${panelCount}</span><span class="fides-ds-visually-hidden" data-pilot-more-badge-text>${panelCount ? ` (${panelCount} selected)` : ""}</span>
+                  <span class="fides-uc-pilot__more-icon" aria-hidden="true">${icons.chevronDown}</span>
+                </button>
+              </div>
+              ${renderPilotMore()}
+              <div class="fides-uc-pilot__panel-actions">
+                <button type="button" class="fides-ds-button fides-ds-button--secondary" data-pilot-cancel>Cancel</button>
+                <button type="button" class="fides-ds-button" data-pilot-apply>Apply filters</button>
+              </div>
+            </div>
+          </div>
+          <div class="fides-uc-pilot__active" data-pilot-active>${renderPilotActivePills()}</div>
+        </div>
+
+        <div class="fides-uc-pilot__results-bar fides-results-bar">
+          <button class="fides-ds-button fides-ds-button--secondary fides-uc-pilot__filters-toggle" type="button" aria-expanded="false" aria-controls="fides-uc-pilot-filter-panel" data-pilot-open>
+            Filters <span class="fides-filter-count ${activeCount > 0 ? "" : "hidden"}">${activeCount || 0}</span><span class="fides-ds-visually-hidden"> active</span>
+          </button>
+          <h2 class="fides-uc-pilot__count" data-pilot-count tabindex="-1">${pilotCountLabel(filtered.length)}</h2>
+          <label class="fides-uc-pilot__sort" for="fides-sort-select">
+            <span>Sort by</span>
+            <select id="fides-sort-select" class="fides-uc-pilot__select fides-uc-pilot__sort-select">
+              <option value="recommended" ${filters.sortBy === "recommended" ? "selected" : ""}>Explore</option>
+              <option value="updated_desc" ${filters.sortBy === "updated_desc" ? "selected" : ""}>Most recent</option>
+              <option value="likes_desc" ${filters.sortBy === "likes_desc" ? "selected" : ""}>Most liked</option>
+              <option value="title_asc" ${filters.sortBy === "title_asc" ? "selected" : ""}>A–Z</option>
+            </select>
+          </label>
+        </div>
+        <p class="fides-ds-visually-hidden" role="status" aria-live="polite" data-pilot-live></p>
+        <div class="fides-results">${renderPilotResults(visible)}</div>
+        <div class="fides-uc-pilot__footer-row" data-pilot-pagination-slot>
+          ${intro.closing ? `<div class="fides-uc-pilot__closing">${intro.closing}</div>` : ""}
+          ${renderPaginationBar(filtered)}
+        </div>
+        <p id="fides-catalog-message" class="fides-form-message" aria-live="polite"></p>
+      </div>
+    `;
+    bindPilotEvents();
+    applyStaleCatalogNotice();
+  }
+
+  /** Bring every control in line with the current state (after Back/Forward or Cancel). */
+  function pilotSyncInputs() {
+    const search = root.querySelector("#fides-search-input");
+    if (search && document.activeElement !== search) search.value = pilotSearchText;
+    root.querySelector("#fides-search-clear")?.classList.toggle("hidden", !(search && search.value));
+    root.querySelectorAll("input[data-pilot-theme]").forEach((input) => {
+      input.checked = input.dataset.pilotTheme === activeThemeCode;
+    });
+    root.querySelectorAll("input[data-filter-group]").forEach((input) => {
+      input.checked = (filters[input.dataset.filterGroup] || []).includes(input.value);
+    });
+    const sort = root.querySelector("#fides-sort-select");
+    if (sort) sort.value = filters.sortBy;
+  }
+
+  function updatePilotChrome(filtered) {
+    const label = pilotCountLabel(filtered.length);
+    const count = root.querySelector("[data-pilot-count]");
+    if (count) count.textContent = label;
+    root.querySelectorAll("[data-fides-ds-popover][data-pilot-keys]").forEach((popover) => {
+      const keys = String(popover.dataset.pilotKeys || "").split(",").filter(Boolean);
+      const summary = popover.querySelector("[data-pilot-summary]");
+      if (summary) summary.textContent = pilotSummaryText(keys, summary.dataset.pilotAll || "");
+      popover.classList.toggle("has-active", keys.some((key) => pilotSelectedLabels(key).length > 0));
+    });
+    const panelCount = pilotPanelSelectionCount();
+    const moreToggle = root.querySelector("[data-pilot-more-toggle]");
+    if (moreToggle) moreToggle.classList.toggle("has-active", panelCount > 0);
+    const badge = root.querySelector("[data-pilot-more-badge]");
+    if (badge) {
+      badge.textContent = String(panelCount);
+      badge.hidden = panelCount === 0;
+    }
+    const badgeText = root.querySelector("[data-pilot-more-badge-text]");
+    if (badgeText) badgeText.textContent = panelCount ? ` (${panelCount} selected)` : "";
+    const techCount = PILOT_TECH_KEYS.reduce((total, key) => total + (filters[key] || []).length, 0);
+    const techBadge = root.querySelector("[data-pilot-tech-count]");
+    if (techBadge) {
+      techBadge.textContent = techCount ? `${techCount} selected` : "";
+      techBadge.hidden = techCount === 0;
+    }
+    pilotSyncInputs();
+    const active = root.querySelector("[data-pilot-active]");
+    if (active) active.innerHTML = renderPilotActivePills();
+    pilotSyncChipLabels();
+    updateFilterChrome();
+  }
+
+  function pilotPanel() {
+    return root.querySelector("#fides-uc-pilot-filter-panel");
+  }
+
+  function pilotTakeSnapshot() {
+    const snapshot = { theme: activeThemeCode, filters: {} };
+    PILOT_FILTER_KEYS.forEach((key) => { snapshot.filters[key] = filters[key].slice(); });
+    return snapshot;
+  }
+
+  function pilotRestoreSnapshot(snapshot) {
+    activeThemeCode = snapshot.theme;
+    PILOT_FILTER_KEYS.forEach((key) => { filters[key] = snapshot.filters[key].slice(); });
+  }
+
+  /** Compact screens: one Filters dialog; choices are temporary until applied. */
+  function openPilotDialog() {
+    const panel = pilotPanel();
+    const toggle = root.querySelector("[data-pilot-open]");
+    if (!panel || !toggle || pilotSnapshot) return;
+    pilotSnapshot = pilotTakeSnapshot();
+    panel.classList.add("is-open");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    toggle.setAttribute("aria-expanded", "true");
+    pilotLockPage(true);
+    updatePilotChrome(getFilteredUseCases());
+    panel.querySelector(".fides-uc-pilot__panel-close")?.focus();
+  }
+
+  function closePilotDialog(apply) {
+    const panel = pilotPanel();
+    const toggle = root.querySelector("[data-pilot-open]");
+    if (!panel || !pilotSnapshot) return;
+    const snapshot = pilotSnapshot;
+    pilotSnapshot = null;
+    if (window.FidesDS && window.FidesDS.closePopovers) window.FidesDS.closePopovers();
+    panel.classList.remove("is-open");
+    panel.removeAttribute("role");
+    panel.removeAttribute("aria-modal");
+    pilotLockPage(false);
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    if (apply) {
+      pilotCommit();
+    } else {
+      pilotRestoreSnapshot(snapshot);
+      updatePilotChrome(getFilteredUseCases());
+    }
+    pilotFocusFilterOpener();
+  }
+
+  /** After the dialog closes, focus the Filters button if the current layout shows it, else More filters. */
+  function pilotFocusFilterOpener() {
+    const visible = (el) => !!(el && el.offsetParent !== null);
+    const opener = root.querySelector("[data-pilot-open]");
+    const more = root.querySelector("[data-pilot-more-toggle]");
+    const target = visible(opener) ? opener : visible(more) ? more : root.querySelector("#fides-search-input");
+    target?.focus();
+  }
+
+  function setPilotMoreOpen(open, focusTarget) {
+    pilotMoreOpen = open;
+    const section = root.querySelector("#fides-uc-pilot-more");
+    const toggle = root.querySelector("[data-pilot-more-toggle]");
+    if (section) section.hidden = !open;
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open && focusTarget) toggle?.focus();
+  }
+
+  function setPilotTechnicalOpen(open) {
+    pilotTechOpen = open;
+    const grid = root.querySelector("#fides-uc-pilot-technical");
+    const toggle = root.querySelector("[data-pilot-tech-toggle]");
+    if (grid) grid.hidden = !open;
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function pilotClearFilters() {
+    activeThemeCode = "";
+    PILOT_FILTER_KEYS.forEach((key) => { filters[key] = []; });
+  }
+
+  function pilotFocusCount() {
+    root.querySelector("[data-pilot-count]")?.focus({ preventScroll: true });
+  }
+
+  function bindPilotEvents() {
+    if (pilotEventsBound) return;
+    pilotEventsBound = true;
+    pilotWatchChipLabels();
+
+    root.addEventListener("submit", (event) => {
+      if (!event.target.matches("[data-pilot-search-form]")) return;
+      event.preventDefault();
+      const input = root.querySelector("#fides-search-input");
+      pilotSearchText = String(input ? input.value : "").trim();
+      filters.search = pilotSearchText.toLowerCase();
+      pilotCommit();
+    });
+
+    root.addEventListener("input", (event) => {
+      if (event.target.id !== "fides-search-input") return;
+      root.querySelector("#fides-search-clear")?.classList.toggle("hidden", !event.target.value);
+    });
+
+    root.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target.matches("input[data-pilot-theme]")) {
+        if (!target.checked) return;
+        activeThemeCode = resolveThemeFilterCode(String(target.dataset.pilotTheme || ""));
+        pilotFiltersChanged();
+        return;
+      }
+      if (target.matches("input[data-filter-group]")) {
+        const group = target.dataset.filterGroup;
+        if (!Array.isArray(filters[group])) return;
+        filters[group] = target.checked
+          ? [...new Set([...filters[group], target.value])]
+          : filters[group].filter((value) => value !== target.value);
+        pilotFiltersChanged();
+        return;
+      }
+      if (target.id === "fides-sort-select") {
+        const nextSort = String(target.value || "recommended");
+        filters.sortBy = SORT_OPTIONS.includes(nextSort) ? nextSort : "recommended";
+        localStorage.setItem(SORT_STORAGE_KEY, filters.sortBy);
+        pilotCommit();
+      }
+    });
+
+    root.addEventListener("click", (event) => {
+      const target = event.target;
+      const cardLink = target.closest(".fides-ds-card__link");
+      if (cardLink) {
+        const card = cardLink.closest("[data-use-case-id]");
+        if (card && window.FidesDS && window.FidesDS.rememberReturn) {
+          window.FidesDS.rememberReturn(PILOT_RETURN_KEY, card.getAttribute("data-use-case-id"), window.location.href, event.detail === 0);
+        }
+        try {
+          history.replaceState(Object.assign({}, history.state, { fidesPilot: true, scrollY: Math.round(window.scrollY) }), "");
+        } catch (_error) {
+          /* History is optional. */
+        }
+        return;
+      }
+      const pageLink = target.closest("[data-catalog-page]");
+      if (pageLink) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        listingPage = Math.max(1, parseInt(pageLink.getAttribute("data-catalog-page") || "1", 10) || 1);
+        pilotCommit({ keepPage: true, announce: false });
+        root.querySelector(".fides-uc-pilot__results-bar")?.scrollIntoView({ behavior: pilotPrefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        pilotFocusCount();
+        return;
+      }
+      const remove = target.closest("[data-pilot-remove-group]");
+      if (remove) {
+        const group = remove.dataset.pilotRemoveGroup;
+        const value = remove.dataset.pilotRemoveValue;
+        if (group === "theme") activeThemeCode = "";
+        else if (Array.isArray(filters[group])) filters[group] = filters[group].filter((entry) => entry !== value);
+        pilotFiltersChanged();
+        pilotFocusCount();
+        return;
+      }
+      if (target.closest("[data-pilot-clear-filters]")) {
+        pilotClearFilters();
+        pilotFiltersChanged();
+        pilotFocusCount();
+        return;
+      }
+      if (target.closest("[data-pilot-clear-search]") || target.closest("#fides-search-clear")) {
+        const input = root.querySelector("#fides-search-input");
+        if (input) input.value = "";
+        pilotSearchText = "";
+        filters.search = "";
+        pilotCommit();
+        input?.focus();
+        return;
+      }
+      if (target.closest("#fides-ask-fides-trigger")) {
+        if (!window.FidesAssistant || typeof window.FidesAssistant.open !== "function") return;
+        const input = root.querySelector("#fides-search-input");
+        window.FidesAssistant.open({
+          prefill: input ? String(input.value || "").trim() : pilotSearchText,
+          placeholder: ASK_FIDES_PLACEHOLDER
+        });
+        return;
+      }
+      if (target.closest("[data-pilot-more-toggle]")) {
+        setPilotMoreOpen(!pilotMoreOpen, false);
+        return;
+      }
+      if (target.closest("[data-pilot-more-close]")) {
+        setPilotMoreOpen(false, true);
+        return;
+      }
+      if (target.closest("[data-pilot-tech-toggle]")) {
+        setPilotTechnicalOpen(!pilotTechOpen);
+        return;
+      }
+      if (target.closest("[data-pilot-open]")) {
+        openPilotDialog();
+        return;
+      }
+      if (target.closest("[data-pilot-apply]")) {
+        closePilotDialog(true);
+        return;
+      }
+      if (target.closest("[data-pilot-cancel]")) {
+        closePilotDialog(false);
+      }
+    });
+
+    // Option lists close first (shared FidesDS popover, capture phase); then the dialog or More filters.
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (pilotSnapshot) {
+          event.preventDefault();
+          closePilotDialog(false);
+          return;
+        }
+        const more = root.querySelector("#fides-uc-pilot-more");
+        if (pilotMoreOpen && more && (more.contains(event.target) || event.target.closest("[data-pilot-more-toggle]"))) {
+          event.preventDefault();
+          setPilotMoreOpen(false, true);
+        }
+        return;
+      }
+      if (event.key === "Tab" && pilotSnapshot) {
+        const focusable = [...pilotPanel().querySelectorAll("button, input, select, a[href]")].filter((el) => el.offsetParent !== null && !el.disabled);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Resizing is not a cancel: an open Filters dialog keeps its draft choices until Apply or Cancel.
+
+    // A page restored from the back/forward cache comes back without the dialog or its scroll lock.
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted && pilotSnapshot) closePilotDialog(false);
+    });
+  }
+
+  /** Filters dialog: the page keeps its scroll position behind it (shared FidesDS lock, counted per layer). */
+  function pilotLockPage(lock) {
+    document.documentElement.classList.toggle("fides-uc-pilot-panel-open", lock);
+    const ds = window.FidesDS;
+    if (!ds || !ds.lockScroll) return;
+    if (lock) ds.lockScroll("catalog-filters");
+    else ds.unlockScroll("catalog-filters");
+  }
+
+  /** Back/Forward between overview states: restore state, controls and scroll. */
+  function pilotHandlePopstate(event) {
+    if (!currentItems.length) return;
+    if (pilotSnapshot) {
+      pilotSnapshot = null;
+      const panel = pilotPanel();
+      panel?.classList.remove("is-open");
+      panel?.removeAttribute("role");
+      panel?.removeAttribute("aria-modal");
+      pilotLockPage(false);
+    }
+    pilotReadUrl(false);
+    const search = root.querySelector("#fides-search-input");
+    if (search) search.value = pilotSearchText;
+    renderResultsOnly();
+    const y = event && event.state ? event.state.scrollY : null;
+    if (typeof y === "number") window.scrollTo(0, y);
   }
 
   function bindEvents() {
@@ -3527,16 +4481,19 @@
   async function loadUseCases() {
     const ui = window.FidesCatalogUI;
     const restUrl = apiBase ? `${apiBase}/catalog` : "";
-    const loadMeta = { showStaleNotice: false, remoteFailed: false, snapshotDate: "" };
+    const loadMeta = { showStaleNotice: false, remoteFailed: false, snapshotDate: "", source: "" };
     if (ui && typeof ui.loadCatalogAggregatedJson === "function" && (aggregatedUrl || restUrl)) {
       const loaded = await ui.loadCatalogAggregatedJson({
         remoteUrl: aggregatedUrl,
         cacheUrl: String(config.cacheDataUrl || "").trim(),
-        localUrl: restUrl
+        localUrl: restUrl,
+        // null keeps the loader's host detection (*.local prefers local data).
+        preferLocal: typeof config.preferLocalSource === "boolean" ? config.preferLocalSource : null
       });
       loadMeta.showStaleNotice = !!loaded.showStaleNotice;
       loadMeta.remoteFailed = !!loaded.remoteFailed;
       loadMeta.snapshotDate = loaded.snapshotDate || "";
+      loadMeta.source = loaded.source || "";
       if (loaded.ok && loaded.data) {
         if (Array.isArray(loaded.data.useCases) && loaded.data.useCases.length > 0) {
           return { items: loaded.data.useCases, meta: loadMeta };
@@ -3546,6 +4503,7 @@
         }
       }
       if (aggregatedUrl && restUrl && loaded.source === "github") {
+        loadMeta.source = "local";
         return { items: await fetchUseCases(restUrl), meta: loadMeta };
       }
       return { items: [], meta: loadMeta };
@@ -3584,10 +4542,18 @@
       status.innerHTML = "<p>Retrying catalog data…</p>";
       return;
     }
-    const message = kind === "error"
-      ? "Could not load the latest catalog data."
-      : "Loading is taking longer than expected.";
-    status.innerHTML = `<p>${message}</p><button type="button" data-fides-catalog-retry>Try again</button>`;
+    if (DESIGN_PILOT) {
+      status.classList.add("fides-uc-pilot__load-status", "fides-ds-page");
+      status.classList.toggle("is-error", kind === "error");
+      status.innerHTML = kind === "error"
+        ? '<h2 class="fides-uc-pilot__state-title">Use cases could not be loaded</h2><p>The catalog data could not be retrieved, so no results can be shown. Check your connection and try again.</p><button type="button" class="fides-ds-button" data-fides-catalog-retry>Try again</button>'
+        : '<p>Loading is taking longer than expected.</p><button type="button" class="fides-ds-text-button" data-fides-catalog-retry>Try again</button>';
+    } else {
+      const message = kind === "error"
+        ? "Could not load the latest catalog data."
+        : "Loading is taking longer than expected.";
+      status.innerHTML = `<p>${message}</p><button type="button" data-fides-catalog-retry>Try again</button>`;
+    }
     status.querySelector("[data-fides-catalog-retry]")?.addEventListener("click", () => {
       mountLoadStatus("retrying");
       load();
@@ -3597,6 +4563,7 @@
   async function load() {
     const generation = ++loadGeneration;
     catalogLoadTracker.setBusy(true);
+    if (DESIGN_PILOT && !currentItems.length) showPilotLoading();
     if (slowLoadTimer) clearTimeout(slowLoadTimer);
     slowLoadTimer = setTimeout(() => {
       if (generation === loadGeneration) mountLoadStatus("slow");
@@ -3619,6 +4586,7 @@
       const loadedCatalog = await loadUseCases();
       if (generation !== loadGeneration) return;
       catalogLoadMeta = loadedCatalog.meta;
+      if (catalogLoadMeta.source) root.dataset.catalogSource = catalogLoadMeta.source;
       currentItems = loadedCatalog.items.map((item) => Object.assign({}, item, { productionDeployment: normalizeProductionDeployment(item.productionDeployment) }));
       if (currentItems.length === 0) {
         throw new Error("Catalog data contains no use cases.");
@@ -3630,7 +4598,15 @@
       ]);
       if (generation !== loadGeneration) return;
       filterFacets = computeFacets(currentItems);
+      if (DESIGN_PILOT) {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        pilotReadUrl(true);
+      }
       render();
+      if (DESIGN_PILOT) {
+        pilotWriteUrl(false);
+        pilotRestoreReturn();
+      }
       catalogLoadTracker.ready();
       openUseCaseFromQueryParam();
       if (VOCABULARY_URL || VOCABULARY_FALLBACK_URL) {
@@ -3646,6 +4622,7 @@
     } catch (_err) {
       if (generation !== loadGeneration) return;
       catalogLoadTracker.failed();
+      root.querySelector("[data-pilot-loading]")?.remove();
       // Reveal the server-rendered SSR fallback (if present) instead of
       // wiping the container with an error — keeps content for no-JS/crawlers
       // and for users when the upstream catalog feed is unreachable.
