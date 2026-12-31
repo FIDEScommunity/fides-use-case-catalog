@@ -2,7 +2,7 @@
 Contributors: fideslabs
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 0.21.24
+Stable tag: 0.21.25
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -17,6 +17,9 @@ theme links into the filtered Use Case Explorer; and a compact explanation of
 how use cases connect the other FIDES catalogs.
 
 == Changelog ==
+
+= 0.21.25 =
+* Overview pagination: an unfiltered follow-on page (?catalog_page=2) is indexable and has its own canonical and og:url. Search, filter and sort addresses stay noindex. Needs FIDES Community Tools Tiles 1.13.90.
 
 = 0.21.24 =
 * Logged-out Add and Update forms show a compact sign-in card with a visible heading and button.

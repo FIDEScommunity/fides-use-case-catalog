@@ -8,8 +8,8 @@
  *
  *  - record page: "<title> - Use Cases - <site>", a description cut from the source text, one canonical
  *    (/use-case/{id}/), Open Graph and Twitter tags with the record cover, and Article JSON-LD;
- *  - overview: a descriptive title and description, the plain overview as canonical for every filtered, searched or
- *    paged address, and CollectionPage JSON-LD on the unfiltered overview;
+ *  - overview: a descriptive title and description, the plain overview as canonical for every filtered or searched
+ *    address, an unfiltered follow-on page as its own canonical, and CollectionPage JSON-LD on the first page;
  *  - unknown record: 404 status and noindex.
  *
  * Indexing is not decided here. A pilot or staging site keeps its own noindex (the pilot guard hooks wp_robots); a
@@ -162,6 +162,12 @@ if (! class_exists('Fides_Use_Case_Seo')) {
             return $post instanceof WP_Post ? (string) get_permalink($post) : home_url('/');
         }
 
+        /** The address of the overview as shown: with its page number on an unfiltered follow-on page. */
+        private static function overview_address(): string {
+            $paged = class_exists('Fides_Use_Case_Design') ? Fides_Use_Case_Design::overview_paged_url() : '';
+            return $paged !== '' ? $paged : self::overview_url();
+        }
+
         /* ------------------------------------------------------------------
          * Filters
          * ------------------------------------------------------------------ */
@@ -190,7 +196,7 @@ if (! class_exists('Fides_Use_Case_Seo')) {
                 return $item !== null ? Fides_Use_Case_Design::share_url((string) $item['id']) : '';
             }
             if (self::on_overview_page()) {
-                return self::overview_url();
+                return self::overview_address();
             }
             return $url;
         }
@@ -314,7 +320,7 @@ if (! class_exists('Fides_Use_Case_Seo')) {
         }
 
         private static function print_overview(): void {
-            $canonical = self::overview_url();
+            $canonical = self::overview_address();
             $image     = class_exists('Fides_Use_Case_Catalog_SSR') ? Fides_Use_Case_Catalog_SSR::og_image_url() : '';
             $yoast     = defined('WPSEO_VERSION');
             echo "\n<!-- FIDES use case: overview -->\n";

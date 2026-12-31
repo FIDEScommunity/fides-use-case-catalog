@@ -201,7 +201,29 @@ final class Fides_Use_Case_Design {
     }
 
     /**
-     * Unknown record: noindex. A filtered, searched or paged overview: noindex, canonical stays the plain overview.
+     * URL of an unfiltered follow-on overview page (?catalog_page=2), which is its own canonical. '' for page 1, for
+     * filtered, searched or sorted URLs (they keep the plain overview) and on every other page. A page number past the
+     * end shows the last page, so it points there.
+     */
+    public static function overview_paged_url(): string {
+        if (! is_singular() || ! class_exists('Fides_CX_Shell')) {
+            return '';
+        }
+        $post = get_post();
+        if (! $post instanceof WP_Post
+            || ! preg_match('/\[fides_use_case_catalog\b[^\]]*\bdesign="pilot"/', (string) $post->post_content)
+        ) {
+            return '';
+        }
+        $plain = (string) get_permalink($post);
+        $total = count(self::filter_items(self::items(), self::requested_state()));
+        $url   = Fides_CX_Shell::overview_canonical_url($plain, 'catalog_page', (int) ceil($total / self::PAGE_SIZE));
+        return $url === $plain ? '' : $url;
+    }
+
+    /**
+     * Unknown record: noindex. A filtered or searched overview: noindex, canonical stays the plain overview. An
+     * unfiltered follow-on page is indexable.
      *
      * @param array<string, bool|string> $robots
      * @return array<string, bool|string>
@@ -221,7 +243,7 @@ final class Fides_Use_Case_Design {
                 $robots['noindex'] = true;
             }
         } elseif (has_shortcode($content, 'fides_use_case_catalog') && strpos($content, 'design="pilot"') !== false && class_exists('Fides_CX_Shell')) {
-            $robots = Fides_CX_Shell::robots_for_overview($robots);
+            $robots = Fides_CX_Shell::robots_for_overview($robots, true);
         }
         return $robots;
     }
